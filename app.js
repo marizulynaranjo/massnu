@@ -12,45 +12,78 @@ function ring(){
  const orbit=document.querySelector("#orbit");
  const el=document.querySelector("#ring");
  if(!orbit||!el)return;
- const featured=PRODUCTS.filter(p=>first(p)).slice(0,12);
- if(!featured.length)return;
- const imagesFor=p=>Object.values(p.col||{}).flat().filter(Boolean).slice(0,2);
- const panels=[0,1].map(slot=>{
+ const products=PRODUCTS.filter(p=>first(p));
+ if(!products.length)return;
+
+ // Five simultaneous product cards: a large centre product with two
+ // progressively smaller products on either side.
+ const visible=Math.min(5,products.length);
+ let offset=0,paused=false,timer=null;
+ const slots=["far-left","left","center","right","far-right"];
+ const cards=Array.from({length:visible},(_,i)=>{
   const a=document.createElement("a");
-  a.className="showcase-panel"+(slot===0?" is-active":"");
+  a.className="orbit-card "+slots[i];
+  a.innerHTML='<img alt="" draggable="false"><span class="orbit-card-shade"></span>';
   a.href="#";
-  a.setAttribute("aria-label","Ver producto Massnu");
-  a.innerHTML='<span class="showcase-object"><span class="showcase-face showcase-front"><img alt="" draggable="false"></span><span class="showcase-face showcase-back"><img alt="" draggable="false"></span></span>';
-  el.append(a); return a;
+  el.append(a);
+  return a;
  });
- let current=0,active=0,paused=false,rotationTimer=null;
  const name=document.createElement("span");
- name.className="showcase-name"; name.setAttribute("aria-live","polite"); name.textContent=featured[0].n;
+ name.className="showcase-name";
+ name.setAttribute("aria-live","polite");
+ const counter=document.createElement("span");
+ counter.className="showcase-counter";
+ const controls=document.createElement("div");
+ controls.className="showcase-controls";
+ const prev=document.createElement("button");
+ prev.type="button";prev.className="showcase-arrow";prev.setAttribute("aria-label","Producto anterior");prev.textContent="←";
  const next=document.createElement("button");
- next.type="button"; next.className="showcase-next"; next.setAttribute("aria-label","Mostrar el siguiente producto"); next.textContent="↗";
- const meta=document.createElement("div"); meta.className="showcase-meta"; meta.append(name,next); orbit.append(meta);
- const setPanel=(panel,index)=>{
-  const p=featured[index],urls=imagesFor(p),front=panel.querySelector(".showcase-front img"),back=panel.querySelector(".showcase-back img");
-  front.src=urls[0]||first(p); back.src=urls[1]||urls[0]||first(p);
-  front.alt=p.n; back.alt=`Otra vista de ${p.n}`;
-  panel.href=`producto.html?id=${encodeURIComponent(p.id)}`;
-  panel.setAttribute("aria-label",`Ver ${p.n}`); panel.dataset.product=p.id;
+ next.type="button";next.className="showcase-arrow";next.setAttribute("aria-label","Producto siguiente");next.textContent="→";
+ controls.append(prev,next);
+ const meta=document.createElement("div");
+ meta.className="showcase-meta";
+ meta.append(name,counter,controls);
+ orbit.append(meta);
+
+ const indexAt=(slot)=>((offset+slot)%products.length+products.length)%products.length;
+ const paint=()=>{
+  cards.forEach((card,slot)=>{
+   const p=products[indexAt(slot)],img=card.querySelector("img");
+   const src=first(p);
+   if(img.src!==new URL(src,document.baseURI).href)img.src=src;
+   img.alt=p.n;
+   card.href=`producto.html?id=${encodeURIComponent(p.id)}`;
+   card.setAttribute("aria-label",`Ver ${p.n}`);
+   card.dataset.product=p.id;
+   card.classList.toggle("center",slot===2);
+   card.classList.toggle("far-left",slot===0);
+   card.classList.toggle("left",slot===1);
+   card.classList.toggle("right",slot===3);
+   card.classList.toggle("far-right",slot===4);
+  });
+  const active=products[indexAt(2)];
+  name.textContent=active.n;
+  counter.textContent=`${String(indexAt(2)+1).padStart(2,"0")} / ${String(products.length).padStart(2,"0")}`;
  };
- setPanel(panels[0],0); setPanel(panels[1],featured.length>1?1:0);
- const showNext=async(manual=false)=>{
-  if((paused&&!manual)||document.hidden||featured.length<2)return;
-  const nextIndex=(current+1)%featured.length, incoming=1-active, panel=panels[incoming];
-  setPanel(panel,nextIndex);
-  await Promise.all([...panel.querySelectorAll("img")].map(img=>img.decode?img.decode().catch(()=>{}):Promise.resolve()));
-  panels[active].classList.remove("is-active"); panel.classList.add("is-active"); active=incoming; current=nextIndex; name.textContent=featured[current].n;
+ const advance=(direction=1)=>{
+  if(products.length<2)return;
+  offset=(offset+direction+products.length)%products.length;
+  paint();
  };
- const schedule=()=>{clearTimeout(rotationTimer);if(paused||document.hidden)return;rotationTimer=setTimeout(async()=>{await showNext();schedule()},8200)};
- const pause=()=>{paused=true;clearTimeout(rotationTimer)};
+ const schedule=()=>{
+  clearTimeout(timer);
+  if(paused||document.hidden||products.length<2)return;
+  timer=setTimeout(()=>{advance(1);schedule()},6200);
+ };
+ const pause=()=>{paused=true;clearTimeout(timer)};
  const resume=()=>{if(!paused)return;paused=false;schedule()};
- orbit.addEventListener("mouseenter",pause); orbit.addEventListener("mouseleave",resume);
+ prev.addEventListener("click",()=>{advance(-1);schedule()});
+ next.addEventListener("click",()=>{advance(1);schedule()});
+ orbit.addEventListener("mouseenter",pause);
+ orbit.addEventListener("mouseleave",resume);
  orbit.addEventListener("focusin",pause);
  orbit.addEventListener("focusout",e=>{if(!orbit.contains(e.relatedTarget))resume()});
- document.addEventListener("visibilitychange",()=>{if(document.hidden)clearTimeout(rotationTimer);else if(!paused)schedule()});
- next.addEventListener("click",async e=>{e.preventDefault();await showNext(true);schedule()});
+ document.addEventListener("visibilitychange",()=>{if(document.hidden)clearTimeout(timer);else if(!paused)schedule()});
+ paint();
  schedule();
 }

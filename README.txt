@@ -50,3 +50,12 @@ V4.1 — GALERÍA FLOTANTE DE PRODUCTO
 - Incluye un control discreto para mostrar el siguiente producto.
 - Respeta la preferencia del sistema para reducir movimiento.
 - Las imágenes continúan usando las URLs originales de R2 y el proceso de recorte de fondo existente.
+
+
+V4.2 — GALERÍA FLOTANTE MULTIPRODUCTO
+- Muestra cinco productos simultáneamente: uno central destacado y dos a cada lado.
+- Avance automático lento cada 6,2 segundos con transiciones suaves.
+- Los productos laterales aparecen ligeramente más pequeños y con perspectiva.
+- En móvil se muestran tres productos para evitar saturación visual.
+- Incluye controles discretos anterior/siguiente, nombre y contador.
+- Se conservan las URLs de imágenes existentes y la integración de datos.
