@@ -31,3 +31,11 @@ CONTENT TO COMPLETE BEFORE PUBLIC LAUNCH
 - Add the real photo/video assets under media/.
 
 No deployment was performed. This is a prepared source package for review and preview deployment.
+
+
+V4 — sitio oficial de marca
+- Massnu es un sitio institucional y catálogo editorial; no tiene carrito ni checkout.
+- Los enlaces de compra dirigen a https://distrinaranjos.com/marca/Massnu.
+- Navegación principal: Inicio, Productos, Marca, Calidad y Contacto.
+- Nuevo recurso editorial opcional: media/campana-inicio.jpg (recomendado 2000 × 1300 px, horizontal).
+- La información dinámica de productos sigue conectada a la API pública de DistriNaranjos.

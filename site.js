@@ -2,15 +2,16 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const ROOT=document.body.dataset.root||"";
 const WHATSAPP=""; // Añadir número internacional sin + cuando esté confirmado.
 const MENU=[
+ ["Inicio","index.html",[]],
  ["Productos","productos.html",[["Todos","?cat=Todos"],["Uso diario","?cat=Uso%20Diario"],["Trabajo","?cat=Trabajo"],["Viaje","?cat=Viaje"]]],
  ["Marca","marca.html",[["La empresa","#empresa"],["Historia","#historia"],["Talleres","#talleres"]]],
  ["Calidad","calidad.html",[["Por dentro","#interior"],["Materiales","#materiales"],["Diseño","#diseno"],["Garantía","#garantia"]]],
  ["Contacto","contacto.html",[["Escríbenos","#contacto"],["Dónde comprar","#comprar"],["Preguntas","#preguntas"]]]
 ];
 const links=g=>g[2].map(([t,h])=>`<a href="${ROOT}${g[1]}${h}">${t}</a>`).join("");
-if($("#mob"))$("#mob").innerHTML=MENU.map(g=>`<div><a class="big" href="${ROOT}${g[1]}">${g[0]}</a><p>${links(g)}</p></div>`).join("");
+if($("#mob"))$("#mob").innerHTML=MENU.map(g=>`<div><a class="big" href="${ROOT}${g[1]}">${g[0]}</a>${g[2].length?`<p>${links(g)}</p>`:""}</div>`).join("")+`<a class="btn fill mobile-buy" href="https://distrinaranjos.com/marca/Massnu" target="_blank" rel="noopener">Dónde comprar ↗</a>`;
 if($("#fmenu"))$("#fmenu").innerHTML=MENU.map(g=>`<div><h3>${g[0]}</h3>${links(g)}</div>`).join("");
-$$("#desk a").forEach(a=>{if(location.pathname.endsWith(a.getAttribute("href")))a.setAttribute("aria-current","page")});
+$$("#desk a").forEach(a=>{const path=location.pathname;const href=a.getAttribute("href");if(path.endsWith(href)||(href==="index.html"&&(path==="/"||path.endsWith("/"))))a.setAttribute("aria-current","page")});
 const drawer=$("#drawer"), burger=$("#burger");
 if(drawer&&burger){burger.onclick=()=>drawer.showModal();drawer.onclick=e=>{if(e.target===drawer||e.target.closest(".x,a"))drawer.close()};}
 const header=$("#top"), progress=$("#progress");
