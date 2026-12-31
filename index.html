@@ -12,103 +12,32 @@
 </head>
 <body>
 <header id="top">
-<a class="logo" href="#inicio" aria-label="Massnu, inicio"></a>
-<nav id="desk" aria-label="Principal"></nav>
-<a class="btn fill cta" href="#contacto">Contacto</a>
-<button id="burger" aria-label="Abrir menú" aria-haspopup="dialog"><i></i><i></i><i></i></button>
+<a class="logo" href="index.html" aria-label="Massnu, inicio"></a>
+<nav id="desk" aria-label="Principal"><a href="productos.html">Productos</a><a href="marca.html">Marca</a><a href="calidad.html">Calidad</a><a href="contacto.html">Contacto</a></nav>
+<button id="burger" aria-label="Abrir menú" aria-haspopup="dialog"><i></i><i></i></button>
 <b id="progress"></b>
 </header>
 <dialog id="drawer" aria-label="Menú">
 <div class="bar"><span class="logo" role="img" aria-label="Massnu"></span><button class="x" aria-label="Cerrar">✕</button></div>
 <div id="mob"></div>
-<a class="btn fill" href="#contacto">Contacto</a>
+<div class="row"><a class="btn" href="https://www.instagram.com/massnubags" target="_blank" rel="noopener">Instagram</a><a class="btn" href="https://www.facebook.com/share/1Cco1wgxhu/" target="_blank" rel="noopener">Facebook</a></div>
 </dialog>
 <main>
 <section id="inicio">
 <div class="copy"><h1>Más que un bolso</h1>
 <p>Variedad en diseños finos, a tu alcance y 100% colombianos.</p>
-<div class="row"><a class="btn fill" href="#colecciones">Ver productos</a><a class="btn" href="#empresa">Conocer la marca</a></div></div>
+<div class="row"><a class="btn fill" href="productos.html">Ver productos</a><a class="btn" href="marca.html">Conocer la marca</a></div></div>
 <div id="orbit" aria-label="Productos destacados. Arrastra para girar"><div id="ring"></div></div>
 </section>
-<div class="band" aria-hidden="true"><div>Estudio — Trabajo — Viaje — Deporte — Estudio — Trabajo — Viaje — Deporte — </div><div>Estudio — Trabajo — Viaje — Deporte — Estudio — Trabajo — Viaje — Deporte — </div></div>
-
-<section id="empresa" class="two">
-<div class="rv"><h2>Marca colombiana</h2><p>[Historia de Massnu: cuándo y dónde empezó, quiénes están detrás y qué la hace distinta.]</p><p style="margin-top:14px">[Misión, valores y ciudad.]</p></div>
-<div class="ph rv" data-src="media/empresa.jpg">Foto de la empresa<br>media/empresa.jpg<br>1600×1200 px</div>
-</section>
-
-<section id="video"><h2>Massnu en movimiento</h2>
-<div class="ph rv" data-src="media/video-marca.mp4">Video de la marca<br>media/video-marca.mp4<br>1920×1080 px</div></section>
-
-<section id="interior">
-<div class="stick">
-<div class="stage" aria-hidden="true"><div id="bag"></div></div>
-<div>
-<h2>Un Massnu por dentro</h2>
-<ul id="parts">
-<li><h3>Exterior</h3><p>Lona de poliéster en modelos como el morral escolar.</p></li>
-<li><h3>Acolchado</h3><p>[Protección de espalda y portátil]</p></li>
-<li><h3>Forro</h3><p>Poliéster, según el modelo. Cada ficha indica el suyo.</p></li>
-<li><h3>Cierres y costuras</h3><p>[Tipo de cremallera, hilo y refuerzos]</p></li>
-</ul>
-</div>
-</div>
-</section>
-
-<section id="destacadas"><h2>Massnu en tu día</h2><div class="cards"><a href="index.html?cat=Uso%20Diario#colecciones"><div class="ph" data-src="media/estilo-diario.jpg">Para estudiar y cada día<br>media/estilo-diario.jpg<br>1200×1500 px</div><h3>Para estudiar y cada día</h3><p>Ligeros y prácticos.</p></a><a href="index.html?cat=Trabajo#colecciones"><div class="ph" data-src="media/estilo-trabajo.jpg">Para el trabajo<br>media/estilo-trabajo.jpg<br>1200×1500 px</div><h3>Para el trabajo</h3><p>De la casa a la oficina.</p></a><a href="index.html?cat=Viaje#colecciones"><div class="ph" data-src="media/estilo-viaje.jpg">Para viajar<br>media/estilo-viaje.jpg<br>1200×1500 px</div><h3>Para viajar</h3><p>Listos para salir.</p></a></div></section>
-
-<section id="colecciones">
-<h2>Colecciones</h2>
-<div class="chips" id="chips"></div>
-<select id="size" aria-label="Capacidad"><option value="">Cualquier capacidad</option><option value="0-16">Menos de 16 L</option><option value="16-26">16 a 25 L</option><option value="26-999">26 L o más</option></select>
-<div class="grid" id="grid"></div>
-</section>
-
-<section id="materiales" class="two">
-<div class="ph rv" data-src="media/materiales.jpg">Foto macro de telas y herrajes<br>media/materiales.jpg<br>1600×1200 px</div>
-<div class="rv"><h2>Materiales</h2><p>[Describe las telas, cremalleras, herrajes e hilos que usan, y por qué los eligieron.]</p><p style="margin-top:14px">[Garantía y cuidados del producto.]</p></div>
-</section>
-
-<section id="diseno">
-<h2>Del boceto al morral</h2>
-<div class="steps">
-<div class="rv"><h3>Boceto</h3><p>[Cómo nace cada idea]</p></div>
-<div class="rv"><h3>Prototipo</h3><p>[Patrones y muestras]</p></div>
-<div class="rv"><h3>Pruebas</h3><p>[Uso, peso y resistencia]</p></div>
-<div class="rv"><h3>Producción</h3><p>[Corte, costura y revisión]</p></div>
-</div>
-</section>
-
-<section id="historia"><h2>Nuestra historia</h2><ul class="time"><li><h3>[Año]</h3><p>[Cómo empezó Massnu]</p></li><li><h3>[Año]</h3><p>[Primer taller]</p></li><li><h3>Hoy</h3><p>Productos 100% colombianos.</p></li></ul></section>
-
-<section id="talleres">
-<h2>Nuestros talleres</h2>
-<p>[Dónde están, quiénes trabajan allí y cómo controlan la calidad.]</p>
-<div class="gal"><div class="ph rv" data-src="media/taller-video.mp4">Video del taller<br>media/taller-video.mp4<br>1600×1200 px</div><div class="ph rv" data-src="media/taller-corte.jpg">Corte<br>media/taller-corte.jpg<br>1000×1000 px</div><div class="ph rv" data-src="media/taller-costura.jpg">Costura<br>media/taller-costura.jpg<br>1000×1000 px</div><div class="ph rv" data-src="media/taller-calidad.jpg">Control de calidad<br>media/taller-calidad.jpg<br>1000×1000 px</div><div class="ph rv" data-src="media/taller-equipo.jpg">Equipo<br>media/taller-equipo.jpg<br>1000×1000 px</div></div>
-</section>
-
-<section id="contacto">
-<h2>Hablemos</h2><p>Escríbenos o síguenos para ver lo nuevo.</p>
-<div class="row"><a class="btn fill" id="wa" hidden target="_blank" rel="noopener">WhatsApp</a><a class="btn" href="https://www.instagram.com/massnubags" target="_blank" rel="noopener">Instagram</a><a class="btn" href="https://www.facebook.com/share/1Cco1wgxhu/" target="_blank" rel="noopener">Facebook</a></div>
-</section>
-
-<section id="garantia" class="two"><div><h2>Garantía</h2><p>[Plazo, qué cubre y cómo solicitar una reparación]</p></div><div><h2>Cuidado</h2><p>[Cómo lavar y secar cada material]</p></div></section>
-
-<section id="comprar"><h2>Dónde comprar</h2><p>[Lista de tiendas por ciudad]</p><div class="row"><a class="btn fill" href="https://distrinaranjos.com/marca/Massnu" target="_blank" rel="noopener">Comprar en DistriNaranjos</a></div></section>
-
-<section id="preguntas">
-<h2>Preguntas frecuentes</h2>
-<details><summary>¿Qué garantía tienen los productos?</summary><p>[Condiciones de garantía]</p></details>
-<details><summary>¿Venden al público en esta página?</summary><p>No. Este sitio presenta la marca y sus productos. [Dónde comprar]</p></details>
-</section>
+<section id="destacadas"><h2>Massnu en tu día</h2><div class="cards"><a href="productos.html?cat=Uso%20Diario"><div class="ph" data-src="media/estilo-diario.jpg">Para estudiar y cada día<br>media/estilo-diario.jpg<br>1200×1500 px</div><h3>Para estudiar y cada día</h3><p>Ligeros y prácticos.</p></a><a href="productos.html?cat=Trabajo"><div class="ph" data-src="media/estilo-trabajo.jpg">Para el trabajo<br>media/estilo-trabajo.jpg<br>1200×1500 px</div><h3>Para el trabajo</h3><p>De la casa a la oficina.</p></a><a href="productos.html?cat=Viaje"><div class="ph" data-src="media/estilo-viaje.jpg">Para viajar<br>media/estilo-viaje.jpg<br>1200×1500 px</div><h3>Para viajar</h3><p>Listos para salir.</p></a></div></section>
+<section id="explorar"><h2>Conoce Massnu</h2><div class="cards"><a class="tile rv" href="marca.html"><div class="ph" data-src="media/portada-marca.jpg">La marca<br>media/portada-marca.jpg<br>1200×900 px</div><h3>La marca</h3><p>Historia y talleres.</p></a><a class="tile rv" href="calidad.html"><div class="ph" data-src="media/portada-calidad.jpg">Calidad<br>media/portada-calidad.jpg<br>1200×900 px</div><h3>Calidad</h3><p>Materiales, diseño y cuidado.</p></a><a class="tile rv" href="contacto.html"><div class="ph" data-src="media/portada-contacto.jpg">Contacto<br>media/portada-contacto.jpg<br>1200×900 px</div><h3>Contacto</h3><p>Escríbenos y encuentra dónde comprar.</p></a></div></section>
 </main>
-
 <footer>
-<div class="fcta"><h2>Más que un bolso</h2><a class="btn fill" href="#contacto">Escríbenos</a></div>
+<div class="fcta"><h2>Más que un bolso</h2><a class="btn fill" href="contacto.html">Escríbenos</a></div>
 <div class="cols"><div><span class="logo" role="img" aria-label="Massnu"></span><p>Morrales, bolsos y maletines.</p></div><div id="fmenu"></div>
 <div><h3>Contacto</h3><p>[Dirección y ciudad]<br>[Teléfono]<br>[Correo]<br>[Horario]</p><a href="https://www.instagram.com/massnubags" rel="noopener" target="_blank">Instagram</a></div></div>
 <div class="word" aria-hidden="true"></div>
-<div class="legal"><span>© <span id="year"></span> Massnu</span><a href="privacidad.html">Política de datos personales</a><a href="#inicio">Volver arriba</a></div>
+<div class="legal"><span>© <span id="year"></span> Massnu</span><a href="privacidad.html">Política de datos personales</a><a href="#top">Volver arriba</a></div>
 </footer>
 
 <script src="data.js"></script>

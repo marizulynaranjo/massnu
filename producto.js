@@ -11,10 +11,10 @@ function fits(p){
 }
 loadProducts().then(()=>{
   const p=PRODUCTS.find(x=>x.id===new URLSearchParams(location.search).get("id"));
-  if(!p){$("#product").innerHTML='<section class="product"><h2>Producto no encontrado</h2><a href="index.html#colecciones">Ver productos</a></section>';return}
+  if(!p){$("#product").innerHTML='<section class="product"><h2>Producto no encontrado</h2><a href="productos.html">Ver productos</a></section>';return}
   document.title=p.n+" | Massnu";
   const spec=[["Materiales",p.m],["Medidas",p.s],["Capacidad",p.k]].filter(x=>x[1]).map(([n,v])=>`<dt>${n}</dt><dd>${esc(v)}</dd>`).join("");
-  $("#product").innerHTML=`<section class="two product"><div><img id="big" alt="${esc(p.n)}"><div id="thumbs" class="chips"></div></div><div><p><a href="index.html#colecciones">← Productos</a></p><h2>${esc(p.n)}</h2><p>${esc(p.d)}</p><div id="sw" class="chips"></div><dl>${spec}</dl></div></section><section>${fits(p)}</section>`;
+  $("#product").innerHTML=`<section class="two product"><div><img id="big" alt="${esc(p.n)}"><div id="thumbs" class="chips"></div></div><div><p><a href="productos.html">← Productos</a></p><h2>${esc(p.n)}</h2><p>${esc(p.d)}</p><div id="sw" class="chips"></div><dl>${spec}</dl></div></section><section>${fits(p)}</section>`;
   const pick=c=>{
     const list=p.col[c]; $("#big").src=list[0];
     $("#thumbs").innerHTML=list.map(u=>`<button><img src="${esc(u)}" alt="Otra vista"></button>`).join("");

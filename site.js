@@ -2,15 +2,14 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const ROOT=document.body.dataset.root||"";
 const WHATSAPP=""; // ej. "57XXXXXXXXXX"
 const MENU=[
-["Productos","colecciones",[["Todos","colecciones"],["Uso Diario","colecciones"],["Trabajo","colecciones"],["Viaje","colecciones"]]],
-["Producto","interior",[["Por dentro","interior"],["Materiales","materiales"],["Diseño","diseno"],["Garantía y cuidado","garantia"]]],
-["Marca","empresa",[["La empresa","empresa"],["Historia","historia"],["Talleres","talleres"]]],
-["Contacto","contacto",[["Dónde comprar","comprar"],["Escríbenos","contacto"],["Preguntas frecuentes","preguntas"]]]];
-const url=h=>`${ROOT}index.html#${h}`;
-const links=g=>g[2].map(([t,h])=>`<a href="${url(h)}" ${h=="colecciones"?`data-cat="${t}"`:""}>${t}</a>`).join("");
-$("#desk").innerHTML=MENU.map(g=>`<div class="drop"><a href="${url(g[1])}">${g[0]}</a><div>${links(g)}</div></div>`).join("");
-$("#mob").innerHTML=MENU.map(g=>`<details name="menu"><summary>${g[0]}</summary>${links(g)}</details>`).join("");
+["Productos","productos.html",[["Todos","?cat=Todos"],["Uso diario","?cat=Uso%20Diario"],["Trabajo","?cat=Trabajo"],["Viaje","?cat=Viaje"]]],
+["Marca","marca.html",[["La empresa","#empresa"],["Historia","#historia"],["Talleres","#talleres"]]],
+["Calidad","calidad.html",[["Por dentro","#interior"],["Materiales","#materiales"],["Diseño","#diseno"],["Garantía","#garantia"]]],
+["Contacto","contacto.html",[["Escríbenos","#contacto"],["Dónde comprar","#comprar"],["Preguntas","#preguntas"]]]];
+const links=g=>g[2].map(([t,h])=>`<a href="${ROOT}${g[1]}${h}">${t}</a>`).join("");
+$("#mob").innerHTML=MENU.map(g=>`<div><a class="big" href="${ROOT}${g[1]}">${g[0]}</a><p>${links(g)}</p></div>`).join("");
 $("#fmenu").innerHTML=MENU.map(g=>`<div><h3>${g[0]}</h3>${links(g)}</div>`).join("");
+$$("#desk a").forEach(a=>{if(location.pathname.endsWith(a.getAttribute("href")))a.setAttribute("aria-current","page")});
 const drawer=$("#drawer");
 $("#burger").onclick=()=>drawer.showModal();
 drawer.onclick=e=>{if(e.target===drawer||e.target.closest(".x,a"))drawer.close()};
