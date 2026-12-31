@@ -389,3 +389,11 @@ img,video{height:auto}
 @media(max-width:620px){
   .float-product.cinematic-card .float-label{font-size:7px;min-height:15px;padding:2px 5px;letter-spacing:.07em}
 }
+
+/* V4.13 — Bring each category label closer to the visible product.
+   Product images contain varying amounts of transparent canvas, so labels
+   are overlaid near the lower edge of each image and travel with its card. */
+.float-product.cinematic-card .float-product-inner{position:relative;display:block}
+.float-product.cinematic-card .float-product-inner img{display:block;width:100%;height:100%;object-fit:contain}
+.float-product.cinematic-card .float-label{position:absolute;left:50%;bottom:clamp(14px,2.1vw,23px);transform:translateX(-50%);z-index:3;margin:0}
+@media(max-width:620px){.float-product.cinematic-card .float-label{bottom:12px;font-size:7px;min-height:14px;padding:2px 5px}}
