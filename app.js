@@ -13,64 +13,104 @@ function ring(){
  const el=document.querySelector("#ring");
  if(!orbit||!el)return;
  el.innerHTML="";
-
  const wanted=[
   ["Bolso","bolso"], ["Camping","camping"], ["Canguro","canguro"],
   ["Carriel","carriel"], ["Deportivo","deportivo"], ["Ejecutivo","ejecutivo"],
   ["Maletín","maletin"], ["Morral","morral"], ["Piernera","piernera"], ["Tula","tula"]
  ];
  const normalize=v=>String(v??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("es").trim();
- const getTypes=p=>{
-  const raw=p.t??p.type??p.tipo??[];
-  return (Array.isArray(raw)?raw:[raw]).map(normalize).filter(Boolean);
- };
+ const getTypes=p=>{const raw=p.t??p.type??p.tipo??[];return (Array.isArray(raw)?raw:[raw]).map(normalize).filter(Boolean)};
  const selected=[];
  for(const [label,key] of wanted){
   const product=PRODUCTS.find(p=>getTypes(p).includes(key)&&first(p));
   if(product)selected.push({label,p:product,src:first(product)});
  }
- if(!selected.length){
-  orbit.setAttribute("aria-label","La colección por tipos estará disponible cuando DistriNaranjos publique los tipos de producto en su catálogo.");
-  return;
- }
-
- // One shared elliptical orbit: equal angular spacing means the products
- // keep their distance as the whole collection revolves together.
+ if(!selected.length){orbit.setAttribute("aria-label","La colección por tipos estará disponible cuando DistriNaranjos publique los tipos de producto en su catálogo.");return;}
+ const cards=[];
  selected.forEach(({label,p,src},i)=>{
   const a=document.createElement("a");
   a.className="float-product";
   a.href=`producto.html?id=${encodeURIComponent(p.id)}`;
   a.setAttribute("aria-label",`Ver ${label}: ${p.n}`);
   a.title=`${label} · ${p.n}`;
-  a.style.setProperty("--angle",`${-90+i*(360/selected.length)}deg`);
   a.innerHTML='<span class="float-product-inner"><img alt="" draggable="false" loading="eager" decoding="async"><span class="float-label"></span></span>';
-  const img=a.querySelector("img");
-  img.src=src;
-  img.alt=`${label} Massnu`;
+  const img=a.querySelector("img");img.src=src;img.alt=`${label} Massnu`;
   a.querySelector(".float-label").textContent=label;
   el.append(a);
+  cards.push({el:a,x:0,y:0,vx:0,vy:0,phase:i*2.17,hover:false});
+  a.addEventListener("pointerenter",()=>cards[i].hover=true);
+  a.addEventListener("pointerleave",()=>cards[i].hover=false);
  });
-
- const placeOrbit=()=>{
-  const w=orbit.clientWidth,h=orbit.clientHeight;
-  if(!w||!h)return;
-  const mobile=matchMedia("(max-width: 620px)").matches;
-  const tablet=matchMedia("(max-width: 950px)").matches;
-  const cardW=mobile?58:(tablet?70:86);
-  const cardH=mobile?78:(tablet?94:112);
-  // Keep a safe inset so even the outermost image remains inside the stage.
-  const rx=Math.max(35,(w-cardW)/2-13);
-  const ry=Math.max(45,(h-cardH)/2-15);
-  [...el.children].forEach((card,i)=>{
-   const angle=(-90+i*(360/selected.length))*Math.PI/180;
-   card.style.setProperty("--orbit-x",`${Math.cos(angle)*rx}px`);
-   card.style.setProperty("--orbit-y",`${Math.sin(angle)*ry}px`);
-   card.style.setProperty("--counter-angle",`${90-i*(360/selected.length)}deg`);
+ let raf=0,last=0,stageW=0,stageH=0;
+ const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const layout=()=>{
+  stageW=orbit.clientWidth;stageH=orbit.clientHeight;
+  if(!stageW||!stageH)return;
+  // Start in a balanced grid spanning the whole display area.
+  const cols=Math.min(cards.length,Math.max(2,Math.ceil(Math.sqrt(cards.length*stageW/stageH))));
+  const rows=Math.ceil(cards.length/cols);
+  cards.forEach((c,i)=>{
+   const col=i%cols,row=Math.floor(i/cols);
+   const cellW=stageW/cols,cellH=stageH/rows;
+   const box=c.el.getBoundingClientRect();
+   c.w=box.width;c.h=box.height;
+   c.x=cellW*(col+.5);c.y=cellH*(row+.5);
+   c.vx=(Math.sin(i*8.31)*8);c.vy=(Math.cos(i*5.73)*7);
+   c.el.style.left=`${c.x}px`;c.el.style.top=`${c.y}px`;
   });
+  // Resolve any tight initial spacing before movement begins.
+  separate();
  };
- placeOrbit();
- if("ResizeObserver" in window){
-  const ro=new ResizeObserver(placeOrbit);ro.observe(orbit);
- }else addEventListener("resize",placeOrbit,{passive:true});
- orbit.setAttribute("aria-label",`Colección Massnu: ${selected.length} fotografías representativas orbitan en círculo, distribuidas equitativamente y sin superponerse. ${selected.map(x=>x.label).join(", ")}.`);
+ const separate=()=>{
+  for(let pass=0;pass<14;pass++){
+   for(let i=0;i<cards.length;i++)for(let j=i+1;j<cards.length;j++){
+    const a=cards[i],b=cards[j];
+    const dx=b.x-a.x,dy=b.y-a.y;
+    const needX=(a.w+b.w)/2+13,needY=(a.h+b.h)/2+15;
+    const ox=needX-Math.abs(dx),oy=needY-Math.abs(dy);
+    if(ox>0&&oy>0){
+     if(ox<oy){const d=(dx<0?-1:1)*(ox/2+1);a.x-=d;b.x+=d;a.vx-=d*.5;b.vx+=d*.5;}
+     else{const d=(dy<0?-1:1)*(oy/2+1);a.y-=d;b.y+=d;a.vy-=d*.5;b.vy+=d*.5;}
+    }
+   }
+   cards.forEach(c=>{c.x=Math.max(c.w/2+5,Math.min(stageW-c.w/2-5,c.x));c.y=Math.max(c.h/2+18,Math.min(stageH-c.h/2-18,c.y));});
+  }
+ };
+ const frame=now=>{
+  if(!last)last=now;const dt=Math.min(.035,(now-last)/1000);last=now;
+  if(!orbit.matches(":hover")&&!orbit.matches(":focus-within")){
+   cards.forEach((c,i)=>{
+    if(c.hover)return;
+    // Slow, organic drift with changing direction; no self-spinning or shared orbit.
+    c.phase+=dt*(.22+i*.009);
+    c.vx+=Math.sin(c.phase*1.13+i)*5.2*dt;
+    c.vy+=Math.cos(c.phase*.91+i*1.7)*5.2*dt;
+    const speed=Math.hypot(c.vx,c.vy),max=18;
+    if(speed>max){c.vx=c.vx/speed*max;c.vy=c.vy/speed*max;}
+    c.x+=c.vx*dt;c.y+=c.vy*dt;
+    const minX=c.w/2+5,maxX=stageW-c.w/2-5,minY=c.h/2+18,maxY=stageH-c.h/2-18;
+    if(c.x<minX){c.x=minX;c.vx=Math.abs(c.vx)*.8;}
+    if(c.x>maxX){c.x=maxX;c.vx=-Math.abs(c.vx)*.8;}
+    if(c.y<minY){c.y=minY;c.vy=Math.abs(c.vy)*.8;}
+    if(c.y>maxY){c.y=maxY;c.vy=-Math.abs(c.vy)*.8;}
+   });
+   // Collision-aware separation: cards gently deflect before they can overlap.
+   for(let pass=0;pass<3;pass++)for(let i=0;i<cards.length;i++)for(let j=i+1;j<cards.length;j++){
+    const a=cards[i],b=cards[j],dx=b.x-a.x,dy=b.y-a.y;
+    const gapX=(a.w+b.w)/2+15,gapY=(a.h+b.h)/2+17;
+    const nx=Math.abs(dx)/gapX,ny=Math.abs(dy)/gapY;
+    if(nx<1&&ny<1){
+     if(nx<ny){const push=(1-nx)*.55*gapX*(dx<0?-1:1);a.x-=push/2;b.x+=push/2;a.vx-=push*.22;b.vx+=push*.22;}
+     else{const push=(1-ny)*.55*gapY*(dy<0?-1:1);a.y-=push/2;b.y+=push/2;a.vy-=push*.22;b.vy+=push*.22;}
+    }
+   }
+   cards.forEach(c=>{c.x=Math.max(c.w/2+5,Math.min(stageW-c.w/2-5,c.x));c.y=Math.max(c.h/2+18,Math.min(stageH-c.h/2-18,c.y));c.el.style.left=`${c.x}px`;c.el.style.top=`${c.y}px`;});
+  }
+  raf=requestAnimationFrame(frame);
+ };
+ layout();
+ if("ResizeObserver" in window){const ro=new ResizeObserver(()=>{cancelAnimationFrame(raf);layout();last=0;});ro.observe(orbit);}
+ else addEventListener("resize",layout,{passive:true});
+ orbit.setAttribute("aria-label",`Colección Massnu: ${selected.length} productos flotan libremente, cambian lentamente de posición y mantienen separación para no superponerse. ${selected.map(x=>x.label).join(", ")}.`);
+ if(!reduced)raf=requestAnimationFrame(frame);
 }
