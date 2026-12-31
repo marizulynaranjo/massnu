@@ -9,119 +9,70 @@ loadProducts().then(()=>{if(document.querySelector("#grid")){["Todos",...new Set
 if(document.querySelector("#bag")){document.querySelector("#bag").innerHTML='<div class="layer"></div>'.repeat(4);let ticking=false;function explode(){const section=document.querySelector("#interior"),r=section.getBoundingClientRect(),p=Math.min(1,Math.max(0,-r.top/Math.max(1,r.height-innerHeight))),open=Math.min(1,p*3),on=Math.min(3,Math.floor(p*4));document.querySelector("#bag").style.transform=`rotateY(${calm?-25:-10-open*40}deg) rotateX(6deg)`;document.querySelectorAll(".layer").forEach((l,i)=>{l.style.transform=`translateZ(${(1.5-i)*(calm?0:6+open*48)}px)`;l.style.opacity=i===on?1:.5});document.querySelectorAll("#parts li").forEach((l,i)=>l.classList.toggle("on",i===on));ticking=false}addEventListener("scroll",()=>{if(!ticking){requestAnimationFrame(explode);ticking=true}},{passive:true});explode()}
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.08});document.querySelectorAll(".rv,.image-card,.steps>div,.story-section>div,.engineering-copy li").forEach(e=>{e.classList.add("rv");io.observe(e)});
 function ring(){
- const orbit=document.querySelector("#orbit");
- const el=document.querySelector("#ring");
+ const orbit=document.querySelector("#orbit"),el=document.querySelector("#ring");
  if(!orbit||!el)return;
  el.innerHTML="";
- const wanted=[
-  ["Bolso","bolso"], ["Camping","camping"], ["Canguro","canguro"],
-  ["Carriel","carriel"], ["Deportivo","deportivo"], ["Ejecutivo","ejecutivo"],
-  ["Maletín","maletin"], ["Morral","morral"], ["Piernera","piernera"], ["Tula","tula"]
- ];
+ const wanted=[["Bolso","bolso"],["Camping","camping"],["Canguro","canguro"],["Carriel","carriel"],["Deportivo","deportivo"],["Ejecutivo","ejecutivo"],["Maletín","maletin"],["Morral","morral"],["Piernera","piernera"],["Tula","tula"]];
  const normalize=v=>String(v??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("es").trim();
- const getTypes=p=>{const raw=p.t??p.type??p.tipo??[];return (Array.isArray(raw)?raw:[raw]).map(normalize).filter(Boolean)};
+ const getTypes=p=>{const raw=p.t??p.type??p.tipo??[];return(Array.isArray(raw)?raw:[raw]).map(normalize).filter(Boolean)};
  const selected=[];
- for(const [label,key] of wanted){
-  const product=PRODUCTS.find(p=>getTypes(p).includes(key)&&first(p));
-  if(product)selected.push({label,p:product,src:first(product)});
- }
+ for(const [label,key] of wanted){const product=PRODUCTS.find(p=>getTypes(p).includes(key)&&first(p));if(product)selected.push({label,p:product,src:first(product)});}
  if(!selected.length){orbit.setAttribute("aria-label","La colección por tipos estará disponible cuando DistriNaranjos publique los tipos de producto en su catálogo.");return;}
- const cards=[];
- selected.forEach(({label,p,src},i)=>{
-  const a=document.createElement("a");
-  a.className="float-product";
-  a.href=`producto.html?id=${encodeURIComponent(p.id)}`;
-  a.setAttribute("aria-label",`Ver ${label}: ${p.n}`);
-  a.title=`${label} · ${p.n}`;
+ const cards=selected.map(({label,p,src},i)=>{
+  const a=document.createElement("a");a.className="float-product cinematic-card";a.href=`producto.html?id=${encodeURIComponent(p.id)}`;a.setAttribute("aria-label",`Ver ${label}: ${p.n}`);a.title=`${label} · ${p.n}`;
   a.innerHTML='<span class="float-product-inner"><img alt="" draggable="false" loading="eager" decoding="async"><span class="float-label"></span></span>';
-  const img=a.querySelector("img");img.src=src;img.alt=`${label} Massnu`;
-  a.querySelector(".float-label").textContent=label;
-  el.append(a);
-  cards.push({el:a,x:0,y:0,vx:0,vy:0,phase:i*2.17,hover:false,targetX:0,targetY:0,nextTarget:0});
-  a.addEventListener("pointerenter",()=>cards[i].hover=true);
-  a.addEventListener("pointerleave",()=>cards[i].hover=false);
+  const img=a.querySelector("img");img.src=src;img.alt=`${label} Massnu`;a.querySelector(".float-label").textContent=label;el.append(a);
+  return{el:a,x:0,y:0,fromX:0,fromY:0,toX:0,toY:0,w:0,h:0,hover:false};
  });
- let raf=0,last=0,stageW=0,stageH=0;
+ let raf=0,last=0,stageW=0,stageH=0,cycleAt=0,cycleStart=0,entranceStart=0,slots=[];
  const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const shuffle=a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;};
+ const makeSlots=()=>{
+  stageW=orbit.clientWidth;stageH=orbit.clientHeight;if(!stageW||!stageH)return;
+  const mobile=stageW<620,cols=mobile?3:4,rows=Math.ceil(cards.length/cols),cellW=stageW/cols,cellH=stageH/rows;
+  slots=cards.map((c,i)=>{const col=i%cols,row=Math.floor(i/cols);return{x:cellW*(col+.5),y:cellH*(row+.5)};});
+  cards.forEach(c=>{const r=c.el.getBoundingClientRect();c.w=r.width;c.h=r.height;});
+  // Add only small jitter inside each reserved cell: the cells themselves guarantee safe separation.
+  slots=slots.map(s=>({x:s.x+(Math.random()-.5)*cellW*.16,y:s.y+(Math.random()-.5)*cellH*.14}));
+ };
+ const setDestinations=(now,initial=false)=>{
+  const order=initial?slots:shuffle(slots);
+  cards.forEach((c,i)=>{c.fromX=c.x;c.fromY=c.y;c.toX=order[i].x;c.toY=order[i].y;});
+  cycleStart=now;cycleAt=now+(initial?2600:4100);
+ };
  const layout=()=>{
-  stageW=orbit.clientWidth;stageH=orbit.clientHeight;
-  if(!stageW||!stageH)return;
-  // Start in a balanced grid spanning the whole display area.
-  const cols=Math.min(cards.length,Math.max(2,Math.ceil(Math.sqrt(cards.length*stageW/stageH))));
-  const rows=Math.ceil(cards.length/cols);
+  makeSlots();if(!stageW||!stageH)return;
+  const now=performance.now();
   cards.forEach((c,i)=>{
-   const col=i%cols,row=Math.floor(i/cols);
-   const cellW=stageW/cols,cellH=stageH/rows;
-   const box=c.el.getBoundingClientRect();
-   c.w=box.width;c.h=box.height;
-   c.x=cellW*(col+.5);c.y=cellH*(row+.5);
-   c.vx=(Math.sin(i*8.31)*24);c.vy=(Math.cos(i*5.73)*22);
-   c.targetX=cellW*(col+.5);c.targetY=cellH*(row+.5);c.nextTarget=0;
+   c.x=stageW/2;c.y=stageH/2;
    c.el.style.left=`${c.x}px`;c.el.style.top=`${c.y}px`;
+   c.el.style.setProperty("--entry-delay",`${i*85}ms`);
   });
-  // Resolve any tight initial spacing before movement begins.
-  separate();
+  setDestinations(now,true);entranceStart=now;last=0;
+  if(reduced)cards.forEach(c=>{c.x=c.toX;c.y=c.toY;c.el.style.left=`${c.x}px`;c.el.style.top=`${c.y}px`;});
  };
- const separate=()=>{
-  for(let pass=0;pass<14;pass++){
-   for(let i=0;i<cards.length;i++)for(let j=i+1;j<cards.length;j++){
-    const a=cards[i],b=cards[j];
-    const dx=b.x-a.x,dy=b.y-a.y;
-    const needX=(a.w+b.w)/2+13,needY=(a.h+b.h)/2+15;
-    const ox=needX-Math.abs(dx),oy=needY-Math.abs(dy);
-    if(ox>0&&oy>0){
-     if(ox<oy){const d=(dx<0?-1:1)*(ox/2+1);a.x-=d;b.x+=d;a.vx-=d*.5;b.vx+=d*.5;}
-     else{const d=(dy<0?-1:1)*(oy/2+1);a.y-=d;b.y+=d;a.vy-=d*.5;b.vy+=d*.5;}
-    }
-   }
-   cards.forEach(c=>{c.x=Math.max(c.w/2+5,Math.min(stageW-c.w/2-5,c.x));c.y=Math.max(c.h/2+18,Math.min(stageH-c.h/2-18,c.y));});
-  }
- };
+ const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
  const frame=now=>{
-  if(!last)last=now;const dt=Math.min(.04,(now-last)/1000);last=now;
+  if(!last)last=now;
+  const dt=Math.min(.05,(now-last)/1000);last=now;
   if(!orbit.matches(":focus-within")){
+   if(now>=cycleAt){setDestinations(now,false);}
+   const entrance=Math.min(1,Math.max(0,(now-entranceStart)/1450));
+   const travel=Math.min(1,Math.max(0,(now-cycleStart)/2150));
+   const e=ease(travel),intro=ease(entrance);
    cards.forEach((c,i)=>{
     if(c.hover)return;
-    // New destinations every few seconds make products travel across the stage,
-    // rather than bobbing around their original coordinates.
-    if(now>=c.nextTarget){
-     const padX=c.w/2+12,padY=c.h/2+22;
-     c.targetX=padX+Math.random()*Math.max(1,stageW-padX*2);
-     c.targetY=padY+Math.random()*Math.max(1,stageH-padY*2);
-     c.nextTarget=now+2600+Math.random()*2200;
-    }
-    const dx=c.targetX-c.x,dy=c.targetY-c.y,dist=Math.hypot(dx,dy)||1;
-    const desired=Math.min(105,Math.max(48,dist*.85));
-    const desiredX=dx/dist*desired,desiredY=dy/dist*desired;
-    // Smooth steering with a little independent drift.
-    c.vx+=(desiredX-c.vx)*Math.min(1,dt*1.65)+Math.sin(now/700+i*2.1)*8*dt;
-    c.vy+=(desiredY-c.vy)*Math.min(1,dt*1.65)+Math.cos(now/820+i*1.6)*8*dt;
-    const speed=Math.hypot(c.vx,c.vy),max=112;
-    if(speed>max){c.vx=c.vx/speed*max;c.vy=c.vy/speed*max;}
-    c.x+=c.vx*dt;c.y+=c.vy*dt;
-    const minX=c.w/2+7,maxX=stageW-c.w/2-7,minY=c.h/2+20,maxY=stageH-c.h/2-20;
-    if(c.x<minX){c.x=minX;c.vx=Math.abs(c.vx)*.7;c.targetX=Math.max(c.targetX,minX+70);}
-    if(c.x>maxX){c.x=maxX;c.vx=-Math.abs(c.vx)*.7;c.targetX=Math.min(c.targetX,maxX-70);}
-    if(c.y<minY){c.y=minY;c.vy=Math.abs(c.vy)*.7;c.targetY=Math.max(c.targetY,minY+70);}
-    if(c.y>maxY){c.y=maxY;c.vy=-Math.abs(c.vy)*.7;c.targetY=Math.min(c.targetY,maxY-70);}
+    // First a cinematic burst into the exhibition; then cards continuously trade reserved positions.
+    const tx=c.fromX+(c.toX-c.fromX)*e,ty=c.fromY+(c.toY-c.fromY)*e;
+    const startX=stageW/2+(i%2?1:-1)*(stageW*.42),startY=stageH/2+(i%3-1)*stageH*.32;
+    const x=startX+(tx-startX)*intro,y=startY+(ty-startY)*intro;
+    c.x=x;c.y=y;c.el.style.left=`${x}px`;c.el.style.top=`${y}px`;
    });
-   // Repel nearby products before their image boxes can overlap.
-   for(let pass=0;pass<5;pass++)for(let i=0;i<cards.length;i++)for(let j=i+1;j<cards.length;j++){
-    const a=cards[i],b=cards[j],dx=b.x-a.x,dy=b.y-a.y;
-    const gapX=(a.w+b.w)/2+22,gapY=(a.h+b.h)/2+24;
-    const nx=Math.abs(dx)/gapX,ny=Math.abs(dy)/gapY;
-    if(nx<1&&ny<1){
-     if(nx<ny){const push=(1-nx)*.72*gapX*(dx<0?-1:1);a.x-=push/2;b.x+=push/2;a.vx-=push*.5;b.vx+=push*.5;}
-     else{const push=(1-ny)*.72*gapY*(dy<0?-1:1);a.y-=push/2;b.y+=push/2;a.vy-=push*.5;b.vy+=push*.5;}
-    }
-   }
-   cards.forEach(c=>{c.x=Math.max(c.w/2+7,Math.min(stageW-c.w/2-7,c.x));c.y=Math.max(c.h/2+20,Math.min(stageH-c.h/2-20,c.y));c.el.style.left=`${c.x}px`;c.el.style.top=`${c.y}px`;});
   }
   raf=requestAnimationFrame(frame);
  };
  layout();
- if("ResizeObserver" in window){const ro=new ResizeObserver(()=>{cancelAnimationFrame(raf);layout();last=0;});ro.observe(orbit);}
- else addEventListener("resize",layout,{passive:true});
- orbit.setAttribute("aria-label",`Colección Massnu: ${selected.length} productos flotan libremente, se desplazan por toda el área y cambian de posición y mantienen separación para no superponerse. ${selected.map(x=>x.label).join(", ")}.`);
+ if("ResizeObserver" in window){const ro=new ResizeObserver(()=>{cancelAnimationFrame(raf);layout();if(!reduced)raf=requestAnimationFrame(frame);});ro.observe(orbit);}else addEventListener("resize",()=>{cancelAnimationFrame(raf);layout();if(!reduced)raf=requestAnimationFrame(frame);},{passive:true});
+ orbit.setAttribute("aria-label",`Colección Massnu: ${selected.length} productos de tipos distintos entran con una explosión cinematográfica y cambian de posición en composiciones dinámicas, con espacios reservados para evitar superposiciones. ${selected.map(x=>x.label).join(", ")}.`);
  if(!reduced)raf=requestAnimationFrame(frame);
 }
