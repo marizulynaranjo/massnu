@@ -89,3 +89,13 @@ V4.5 — FLOATING COLLECTION BY PRODUCT TYPE
 - No carousel, controls, duplicates or alternate colour photos.
 - The existing public Massnu endpoint must include the product type field `t`; see the separate DistriNaranjos API patch supplied with this version.
 - If a type has no active Massnu product with a usable photo, that type is omitted rather than showing an incorrect product.
+
+V4.6 — MASSNU CIRCULAR FLOATING ORBIT
+- Shows one representative product photo for each available requested product type.
+- Ten products are positioned at equal angular intervals around one elliptical orbit.
+- The entire arrangement rotates slowly as a unit, preserving the spacing between neighbouring products and preventing their paths from crossing.
+- Each product counter-rotates so the photo and type label remain upright while orbiting.
+- A subtle, independent vertical bob adds a suspended-in-air effect without moving products out of their safe orbit positions.
+- The orbit radius is calculated from the available exhibition width and height and recalculated when the stage resizes.
+- Hover/focus pauses the motion; reduced-motion preferences are respected.
+- Product photos, original image URLs, product data and product detail links remain unchanged.

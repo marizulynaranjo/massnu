@@ -14,8 +14,6 @@ function ring(){
  if(!orbit||!el)return;
  el.innerHTML="";
 
- // The homepage uses the real product TYPE field from DistriNaranjos,
- // not the broader catalogue category (Uso Diario / Viaje / Trabajo).
  const wanted=[
   ["Bolso","bolso"], ["Camping","camping"], ["Canguro","canguro"],
   ["Carriel","carriel"], ["Deportivo","deportivo"], ["Ejecutivo","ejecutivo"],
@@ -36,30 +34,15 @@ function ring(){
   return;
  }
 
- // Five columns on desktop; two clear columns on narrow mobile screens.
- const desktop=[
-  [10,29],[30,29],[50,29],[70,29],[90,29],
-  [10,72],[30,72],[50,72],[70,72],[90,72]
- ];
- const mobile=[
-  [27,10],[73,10],[27,30],[73,30],[27,50],
-  [73,50],[27,70],[73,70],[27,90],[73,90]
- ];
- const isMobile=matchMedia("(max-width: 620px)").matches;
+ // One shared elliptical orbit: equal angular spacing means the products
+ // keep their distance as the whole collection revolves together.
  selected.forEach(({label,p,src},i)=>{
-  const [x,y]=(isMobile?mobile:desktop)[i];
   const a=document.createElement("a");
   a.className="float-product";
   a.href=`producto.html?id=${encodeURIComponent(p.id)}`;
   a.setAttribute("aria-label",`Ver ${label}: ${p.n}`);
   a.title=`${label} · ${p.n}`;
-  a.style.setProperty("--x",`${x}%`);
-  a.style.setProperty("--y",`${y}%`);
-  a.style.setProperty("--size",isMobile?".92":(i%5===2?"1.04":".94"));
-  a.style.setProperty("--duration",`${11+(i%5)*1.7}s`);
-  a.style.setProperty("--delay",`${-i*1.35}s`);
-  a.style.setProperty("--sway",`${i%2===0?1.8:-1.8}deg`);
-  a.style.setProperty("--lift",`${9+(i%4)*2}px`);
+  a.style.setProperty("--angle",`${-90+i*(360/selected.length)}deg`);
   a.innerHTML='<span class="float-product-inner"><img alt="" draggable="false" loading="eager" decoding="async"><span class="float-label"></span></span>';
   const img=a.querySelector("img");
   img.src=src;
@@ -67,5 +50,27 @@ function ring(){
   a.querySelector(".float-label").textContent=label;
   el.append(a);
  });
- orbit.setAttribute("aria-label",`Colección Massnu: una fotografía representativa por tipo de producto. ${selected.map(x=>x.label).join(", ")}.`);
+
+ const placeOrbit=()=>{
+  const w=orbit.clientWidth,h=orbit.clientHeight;
+  if(!w||!h)return;
+  const mobile=matchMedia("(max-width: 620px)").matches;
+  const tablet=matchMedia("(max-width: 950px)").matches;
+  const cardW=mobile?58:(tablet?70:86);
+  const cardH=mobile?78:(tablet?94:112);
+  // Keep a safe inset so even the outermost image remains inside the stage.
+  const rx=Math.max(35,(w-cardW)/2-13);
+  const ry=Math.max(45,(h-cardH)/2-15);
+  [...el.children].forEach((card,i)=>{
+   const angle=(-90+i*(360/selected.length))*Math.PI/180;
+   card.style.setProperty("--orbit-x",`${Math.cos(angle)*rx}px`);
+   card.style.setProperty("--orbit-y",`${Math.sin(angle)*ry}px`);
+   card.style.setProperty("--counter-angle",`${90-i*(360/selected.length)}deg`);
+  });
+ };
+ placeOrbit();
+ if("ResizeObserver" in window){
+  const ro=new ResizeObserver(placeOrbit);ro.observe(orbit);
+ }else addEventListener("resize",placeOrbit,{passive:true});
+ orbit.setAttribute("aria-label",`Colección Massnu: ${selected.length} fotografías representativas orbitan en círculo, distribuidas equitativamente y sin superponerse. ${selected.map(x=>x.label).join(", ")}.`);
 }

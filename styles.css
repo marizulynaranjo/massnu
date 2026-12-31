@@ -225,3 +225,27 @@ img,video{height:auto}
 .float-label{position:absolute;left:50%;bottom:-15px;transform:translateX(-50%);color:rgba(255,255,255,.72);font:600 8px/1.2 var(--sans);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;text-shadow:0 1px 8px rgba(0,0,0,.7);}
 @media(max-width:950px){.float-product{width:clamp(76px,12vw,112px);height:clamp(104px,16vw,150px)}}
 @media(max-width:620px){.hero-product{height:clamp(560px,175vw,700px);margin-top:12px}.float-product{width:clamp(105px,31vw,138px);height:clamp(135px,39vw,175px)}.float-label{font-size:8px;bottom:-13px}}
+
+/* V4.6 — MASSNU Circular Floating Orbit
+   Ten representative products are spaced evenly around one elliptical track.
+   The track rotates as a unit, preserving the distance between neighbours;
+   each product counter-rotates so its photograph and label stay upright. */
+#orbit{overflow:hidden;isolation:isolate;position:relative}
+#ring{position:absolute;inset:0;transform-origin:50% 50%;transform-style:flat;animation:massnu-orbit-turn 88s linear infinite;will-change:transform}
+.float-product{position:absolute;left:50%;top:50%;width:clamp(70px,7.2vw,86px);height:clamp(92px,9.4vw,112px);display:grid;place-items:center;transform:translate(-50%,-50%) translate(var(--orbit-x,0px),var(--orbit-y,0px));z-index:2;opacity:1;}
+.float-product-inner{position:relative;width:100%;height:100%;display:grid;place-items:center;transform-origin:50% 50%;animation:massnu-orbit-counter 88s linear infinite, massnu-orbit-bob 8.5s ease-in-out infinite;animation-delay:0s,var(--bob-delay,0s);}
+.float-product:nth-child(2n) .float-product-inner{animation-duration:88s,10.2s}
+.float-product:nth-child(3n) .float-product-inner{animation-duration:88s,9.3s}
+.float-product img{width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 15px 16px rgba(0,0,0,.36));}
+.float-label{position:absolute;left:50%;bottom:-15px;transform:translateX(-50%);color:rgba(255,255,255,.78);font:600 8px/1.2 var(--sans);letter-spacing:.13em;text-transform:uppercase;white-space:nowrap;text-shadow:0 1px 9px rgba(0,0,0,.85)}
+.float-product:hover,.float-product:focus-visible{z-index:5;outline:none}
+.float-product:hover .float-product-inner,.float-product:focus-visible .float-product-inner{animation-play-state:paused;}
+.float-product:hover img,.float-product:focus-visible img{filter:drop-shadow(0 22px 22px rgba(0,0,0,.5))}
+#orbit:hover #ring,#orbit:focus-within #ring{animation-play-state:paused}
+#orbit:hover .float-product-inner,#orbit:focus-within .float-product-inner{animation-play-state:paused}
+@keyframes massnu-orbit-turn{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes massnu-orbit-counter{from{transform:rotate(0deg)}to{transform:rotate(-360deg)}}
+@keyframes massnu-orbit-bob{0%,100%{translate:0 -5px;rotate:-1deg}50%{translate:0 5px;rotate:1deg}}
+@media(max-width:950px){.float-product{width:70px;height:94px}}
+@media(max-width:620px){.hero-product{height:clamp(560px,175vw,700px);margin-top:12px}.float-product{width:58px;height:78px}.float-label{font-size:7px;bottom:-13px}}
+@media(prefers-reduced-motion:reduce){#ring,.float-product-inner{animation:none!important}.float-product-inner{transform:none!important}}
