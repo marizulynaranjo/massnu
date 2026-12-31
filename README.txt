@@ -1,0 +1,33 @@
+MASSNU WEBSITE REDESIGN — V3
+
+This package contains the redesigned static website files, now updated with the supplied official Massnu logo and additional mobile-responsive refinements.
+
+DEPLOYMENT
+1. Make a backup of the current deployed website.
+2. Upload the contents of this folder to the same Vercel project/root directory, replacing the matching HTML, CSS and JS files.
+3. Keep the project configuration and any existing Vercel settings that are not part of this ZIP.
+4. Deploy a preview first and test all pages, product filters, product detail pages, mobile navigation and the live product feed.
+
+V3 BRANDING AND RESPONSIVENESS
+- Added the supplied original Massnu logo to the header, mobile drawer and footer on all seven pages.
+- Kept the logo artwork unchanged; the dark-footer presentation uses a CSS-only white treatment.
+- Added responsive refinements for narrow phones, touch targets, product grids, galleries and mobile navigation.
+- Added visible keyboard-focus states and horizontal-overflow safeguards.
+
+PRESERVED
+- data.js product fallback catalogue (unchanged from the supplied ZIP)
+- Live product endpoint: https://distrinaranjos.com/api/public/massnu
+- Product IDs, colour variants and remote product image URLs
+- DistriNaranjos purchase link and Massnu social links
+- Existing page names and main navigation routes
+
+IMPORTANT ASSET NOTE
+The supplied ZIP did not contain any files inside media/. The redesign keeps the existing media file paths, but the images and videos must be copied into media/ before deployment. See media/README.txt for the expected filenames.
+
+CONTENT TO COMPLETE BEFORE PUBLIC LAUNCH
+- Add the confirmed WhatsApp number in site.js (WHATSAPP).
+- Replace bracketed editorial placeholders on Marca and Calidad with verified company/process/warranty information.
+- Add the official personal-data policy text to privacidad.html.
+- Add the real photo/video assets under media/.
+
+No deployment was performed. This is a prepared source package for review and preview deployment.

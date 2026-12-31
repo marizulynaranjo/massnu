@@ -1,28 +1,11 @@
-const HEX={"Negro": "#17171a", "Gris": "#8a8d91", "AzulClaro": "#6fb4e8", "AzulOscuro": "#1f3566", "VerdeMilitar": "#5b6236", "VerdeOscuro": "#1f4d3a", "VinoTinto": "#6e1f33", "Rosa": "#e58aa8", "Lila": "#a98bc9", "Cafe": "#6b4330", "Crema": "#cbb994", "Kamel": "#b5834f", "VerdeJade": "#1f8f77", "PaloRosa": "#c98b8f", "Morado": "#62358c", "Fucsia": "#c4247c", "Magenta": "#b3206b"};
-function fits(p){
-  const m=p.s.match(/Alto\D*(\d+)\D+Ancho\D*(\d+)\D+Prof\D*(\d+)/i); if(!m)return "";
-  const [h,w,d]=m.slice(1).map(Number);
-  let x=50, svg=`<rect x="5" y="${65-h}" width="${w}" height="${h}" rx="5"/>`, rows="";
-  for(const [n,iw,ih,id] of [["Portátil 14″",23,33,2],["Cuaderno A4",21,30,1],["Botella",7,25,7]]){
-    svg+=`<rect class="it" x="${x}" y="${65-ih}" width="${iw}" height="${ih}" rx="1"/>`; x+=iw+4;
-    rows+=`<li>${n}: ${h>=ih&&w>=iw&&d>=id?"cabe":"puede no caber"}</li>`;
-  }
-  return `<h2>Qué cabe dentro</h2><svg viewBox="0 0 120 70" class="fit" aria-hidden="true">${svg}</svg><ul>${rows}</ul><p>Estimación según las medidas exteriores. Confirma antes de comprar.</p>`;
-}
+const HEX={Negro:"#17171a",Gris:"#8a8d91",AzulClaro:"#6fb4e8",AzulOscuro:"#1f3566",VerdeMilitar:"#5b6236",VerdeOscuro:"#1f4d3a",VinoTinto:"#6e1f33",Rosa:"#e58aa8",Lila:"#a98bc9",Cafe:"#6b4330",Crema:"#cbb994",Kamel:"#b5834f",VerdeJade:"#1f8f77",PaloRosa:"#c98b8f",Morado:"#62358c",Fucsia:"#c4247c",Magenta:"#b3206b"};
 loadProducts().then(()=>{
-  const p=PRODUCTS.find(x=>x.id===new URLSearchParams(location.search).get("id"));
-  if(!p){$("#product").innerHTML='<section class="product"><h2>Producto no encontrado</h2><a href="productos.html">Ver productos</a></section>';return}
-  document.title=p.n+" | Massnu";
-  const spec=[["Materiales",p.m],["Medidas",p.s],["Capacidad",p.k]].filter(x=>x[1]).map(([n,v])=>`<dt>${n}</dt><dd>${esc(v)}</dd>`).join("");
-  $("#product").innerHTML=`<section class="two product"><div><img id="big" alt="${esc(p.n)}"><div id="thumbs" class="chips"></div></div><div><p><a href="productos.html">← Productos</a></p><h2>${esc(p.n)}</h2><p>${esc(p.d)}</p><div id="sw" class="chips"></div><dl>${spec}</dl></div></section><section>${fits(p)}</section>`;
-  const pick=c=>{
-    const list=p.col[c]; $("#big").src=list[0];
-    $("#thumbs").innerHTML=list.map(u=>`<button><img src="${esc(u)}" alt="Otra vista"></button>`).join("");
-    $$("#thumbs button").forEach((t,i)=>t.onclick=()=>$("#big").src=list[i]);
-    $$("#sw button").forEach(b=>b.setAttribute("aria-pressed",b.title===c));
-  };
-  for(const c of Object.keys(p.col)){
-    const b=document.createElement("button"); b.title=c; b.ariaLabel=c; b.style.background=HEX[c]||"#999"; b.onclick=()=>pick(c); $("#sw").append(b);
-  }
-  pick(Object.keys(p.col)[0]);
+ const p=PRODUCTS.find(x=>x.id===new URLSearchParams(location.search).get("id"));
+ if(!p){document.querySelector("#product").innerHTML='<section class="product-loading"><p class="eyebrow">MASSNU / COLECCIÓN</p><h1>Este producto<br><em>no está disponible.</em></h1><a class="btn fill" href="productos.html">Volver a productos ↗</a></section>';return}
+ document.title=`${p.n} | Massnu`;
+ const colors=Object.entries(p.col||{}),initial=colors[0],images=initial?.[1]||[];
+ const specs=[["Materiales",p.m],["Medidas",p.s],["Capacidad",p.k]].filter(x=>x[1]);
+ document.querySelector("#product").innerHTML=`<section class="product two"><div class="product-gallery"><div class="product-thumbs" id="thumbs"></div><img class="product-main-image" id="big" alt="${esc(p.n)}" fetchpriority="high"></div><div class="product-info"><p class="eyebrow">MASSNU / ${esc(p.c||"COLECCIÓN")}</p><h1>${esc(p.n)}</h1><p>${esc(p.d||"Diseño funcional para acompañarte en tu día.")}</p><p class="eyebrow" style="margin-top:34px">COLOR / <span id="color-name">${esc(initial?.[0]||"")}</span></p><div id="sw" class="swatches"></div><dl>${specs.map(([n,v])=>`<dt>${esc(n)}</dt><dd>${esc(v)}</dd>`).join("")}</dl><a class="btn fill" href="https://distrinaranjos.com/marca/Massnu" target="_blank" rel="noopener">Consultar disponibilidad ↗</a><p style="font-size:10px;margin-top:16px">Consulta disponibilidad, precio y condiciones de compra en DistriNaranjos.</p></div></section><section class="product-extra"><p class="eyebrow">MASSNU / DETALLES</p><h2>Diseñado para<br><em>acompañarte.</em></h2><p>Las fotografías y especificaciones corresponden a la información disponible para este modelo.</p></section>`;
+ const pick=(color)=>{const list=p.col[color]||[];if(!list.length)return;document.querySelector("#big").src=list[0];document.querySelector("#color-name").textContent=color;document.querySelector("#thumbs").innerHTML=list.map((u,i)=>`<button type="button" aria-label="Ver fotografía ${i+1}" aria-pressed="${i===0}"><img src="${esc(u)}" alt="${esc(p.n)} — vista ${i+1}" loading="lazy"></button>`).join("");document.querySelectorAll("#thumbs button").forEach((b,i)=>b.onclick=()=>{document.querySelector("#big").src=list[i];document.querySelectorAll("#thumbs button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))) });document.querySelectorAll("#sw button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.color===color)))};
+ colors.forEach(([color])=>{const b=document.createElement("button");b.type="button";b.title=color;b.dataset.color=color;b.setAttribute("aria-label",`Color ${color}`);b.style.background=HEX[color]||"#999";b.onclick=()=>pick(color);document.querySelector("#sw").append(b)});if(initial)pick(initial[0]);
 });
