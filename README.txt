@@ -59,3 +59,15 @@ V4.2 — GALERÍA FLOTANTE MULTIPRODUCTO
 - En móvil se muestran tres productos para evitar saturación visual.
 - Incluye controles discretos anterior/siguiente, nombre y contador.
 - Se conservan las URLs de imágenes existentes y la integración de datos.
+
+
+V4.3 — FLOATING COLLECTION
+- Se elimina por completo el carrusel y los controles manuales.
+- Se muestran simultáneamente todos los productos del catálogo que tienen fotografía principal.
+- Cada producto queda suspendido en una composición distribuida y se balancea de forma independiente.
+- Movimiento orgánico: desplazamiento vertical suave, leve movimiento horizontal y giro de pocos grados.
+- Cada producto tiene una duración y un desfase distintos para evitar movimientos sincronizados.
+- Al pasar el cursor o enfocar con teclado, el producto se destaca y pausa su movimiento.
+- En móvil se conserva la colección completa con tamaños adaptados.
+- Se respeta prefers-reduced-motion.
+- Se mantienen las URLs originales de Cloudflare R2 y los enlaces a las fichas de producto.

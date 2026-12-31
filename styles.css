@@ -171,3 +171,34 @@ img,video{height:auto}
  .showcase-meta{bottom:5%;gap:9px}
 }
 @media(prefers-reduced-motion:reduce){.orbit-card{transition:none}}
+
+
+/* V4.3 — Floating Collection: all catalogue products sway independently */
+.hero-product{perspective:1400px}
+#orbit{position:relative;width:100%;height:100%;overflow:hidden;isolation:isolate;touch-action:pan-y}
+#ring{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible;transform:none!important;transform-style:flat}
+.float-product{position:absolute;left:var(--x);top:var(--y);width:clamp(72px,9.2vw,132px);height:clamp(92px,12.5vw,176px);display:grid;place-items:center;transform:translate(-50%,-50%);z-index:1;opacity:.94;outline:none}
+.float-product-inner{width:100%;height:100%;display:grid;place-items:center;transform-origin:50% 55%;animation:massnu-float var(--duration) ease-in-out var(--delay) infinite alternate}
+.float-product img{width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 13px 12px rgba(0,0,0,.28));transition:filter .45s ease}
+.float-product:hover,.float-product:focus-visible{z-index:30;opacity:1}
+.float-product:hover .float-product-inner,.float-product:focus-visible .float-product-inner{animation-play-state:paused;transform:scale(1.22) rotate(0deg)}
+.float-product:hover img,.float-product:focus-visible img{filter:drop-shadow(0 22px 22px rgba(0,0,0,.42))}
+@keyframes massnu-float{
+  0%{transform:translate3d(calc(var(--sway)*-1),calc(var(--lift)*-.55),0) rotate(calc(var(--sway)*-1)) rotateY(-5deg)}
+  50%{transform:translate3d(var(--sway),calc(var(--lift)*.25),0) rotate(var(--sway)) rotateY(4deg)}
+  100%{transform:translate3d(calc(var(--sway)*-.35),var(--lift),0) rotate(calc(var(--sway)*.55)) rotateY(-3deg)}
+}
+#orbit:before{content:"";position:absolute;inset:8% 5%;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 52% 52%,rgba(135,59,89,.17),rgba(135,59,89,.045) 42%,transparent 72%);filter:blur(20px)}
+@media(max-width:950px){
+ .hero-product{height:clamp(400px,62vw,520px)}
+ .float-product{width:clamp(68px,12vw,112px);height:clamp(88px,16vw,145px)}
+}
+@media(max-width:620px){
+ .hero-product{height:clamp(390px,112vw,500px);margin-top:8px}
+ .float-product{width:clamp(48px,13.5vw,78px);height:clamp(65px,18vw,105px)}
+ .float-product:nth-child(4n){opacity:.76}
+}
+@media(prefers-reduced-motion:reduce){
+ .float-product-inner{animation:none!important}
+ .float-product{transition:none!important}
+}

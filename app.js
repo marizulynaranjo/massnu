@@ -15,75 +15,41 @@ function ring(){
  const products=PRODUCTS.filter(p=>first(p));
  if(!products.length)return;
 
- // Five simultaneous product cards: a large centre product with two
- // progressively smaller products on either side.
- const visible=Math.min(5,products.length);
- let offset=0,paused=false,timer=null;
- const slots=["far-left","left","center","right","far-right"];
- const cards=Array.from({length:visible},(_,i)=>{
+ // Every catalogue product gets its own floating position and independent
+ // motion. A deterministic layout avoids a chaotic or shifting composition.
+ const cols=8, rows=Math.ceil(products.length/cols);
+ const cards=products.map((p,i)=>{
+  const col=i%cols, row=Math.floor(i/cols);
   const a=document.createElement("a");
-  a.className="orbit-card "+slots[i];
-  a.innerHTML='<img alt="" draggable="false"><span class="orbit-card-shade"></span>';
-  a.href="#";
+  a.className="float-product";
+  a.href=`producto.html?id=${encodeURIComponent(p.id)}`;
+  a.setAttribute("aria-label",`Ver ${p.n}`);
+  a.title=p.n;
+  const jitterX=((i*17)%13)-6;
+  const jitterY=((i*11)%13)-6;
+  const x=6+(col/(cols-1))*88+jitterX*.42;
+  const y=8+(row/Math.max(1,rows-1))*84+jitterY*.48;
+  const size=products.length>32?((i%5===0)?1.0:(i%3===0?.82:.68)):((i%4===0)?1.12:.88);
+  const duration=9+(i*7%8);
+  const delay=-((i*13)%19);
+  const sway=((i*19)%7)-3;
+  const lift=9+(i*5%13);
+  a.style.setProperty("--x",`${Math.max(3,Math.min(97,x))}%`);
+  a.style.setProperty("--y",`${Math.max(5,Math.min(95,y))}%`);
+  a.style.setProperty("--size",size);
+  a.style.setProperty("--duration",`${duration}s`);
+  a.style.setProperty("--delay",`${delay}s`);
+  a.style.setProperty("--sway",`${sway}deg`);
+  a.style.setProperty("--lift",`${lift}px`);
+  a.innerHTML='<span class="float-product-inner"><img alt="" draggable="false" loading="eager" decoding="async"></span>';
+  const img=a.querySelector("img");
+  img.src=first(p);
+  img.alt=p.n;
   el.append(a);
   return a;
  });
- const name=document.createElement("span");
- name.className="showcase-name";
- name.setAttribute("aria-live","polite");
- const counter=document.createElement("span");
- counter.className="showcase-counter";
- const controls=document.createElement("div");
- controls.className="showcase-controls";
- const prev=document.createElement("button");
- prev.type="button";prev.className="showcase-arrow";prev.setAttribute("aria-label","Producto anterior");prev.textContent="←";
- const next=document.createElement("button");
- next.type="button";next.className="showcase-arrow";next.setAttribute("aria-label","Producto siguiente");next.textContent="→";
- controls.append(prev,next);
- const meta=document.createElement("div");
- meta.className="showcase-meta";
- meta.append(name,counter,controls);
- orbit.append(meta);
 
- const indexAt=(slot)=>((offset+slot)%products.length+products.length)%products.length;
- const paint=()=>{
-  cards.forEach((card,slot)=>{
-   const p=products[indexAt(slot)],img=card.querySelector("img");
-   const src=first(p);
-   if(img.src!==new URL(src,document.baseURI).href)img.src=src;
-   img.alt=p.n;
-   card.href=`producto.html?id=${encodeURIComponent(p.id)}`;
-   card.setAttribute("aria-label",`Ver ${p.n}`);
-   card.dataset.product=p.id;
-   card.classList.toggle("center",slot===2);
-   card.classList.toggle("far-left",slot===0);
-   card.classList.toggle("left",slot===1);
-   card.classList.toggle("right",slot===3);
-   card.classList.toggle("far-right",slot===4);
-  });
-  const active=products[indexAt(2)];
-  name.textContent=active.n;
-  counter.textContent=`${String(indexAt(2)+1).padStart(2,"0")} / ${String(products.length).padStart(2,"0")}`;
- };
- const advance=(direction=1)=>{
-  if(products.length<2)return;
-  offset=(offset+direction+products.length)%products.length;
-  paint();
- };
- const schedule=()=>{
-  clearTimeout(timer);
-  if(paused||document.hidden||products.length<2)return;
-  timer=setTimeout(()=>{advance(1);schedule()},6200);
- };
- const pause=()=>{paused=true;clearTimeout(timer)};
- const resume=()=>{if(!paused)return;paused=false;schedule()};
- prev.addEventListener("click",()=>{advance(-1);schedule()});
- next.addEventListener("click",()=>{advance(1);schedule()});
- orbit.addEventListener("mouseenter",pause);
- orbit.addEventListener("mouseleave",resume);
- orbit.addEventListener("focusin",pause);
- orbit.addEventListener("focusout",e=>{if(!orbit.contains(e.relatedTarget))resume()});
- document.addEventListener("visibilitychange",()=>{if(document.hidden)clearTimeout(timer);else if(!paused)schedule()});
- paint();
- schedule();
+ // Keep the complete field of products visible; no carousel controls or
+ // timed replacement. Each object sways continuously and independently.
+ orbit.setAttribute("aria-label",`Colección Massnu: ${products.length} productos flotando suavemente. Selecciona un producto para conocerlo.`);
 }
