@@ -37,7 +37,7 @@ function ring(){
   const img=a.querySelector("img");img.src=src;img.alt=`${label} Massnu`;
   a.querySelector(".float-label").textContent=label;
   el.append(a);
-  cards.push({el:a,x:0,y:0,vx:0,vy:0,phase:i*2.17,hover:false});
+  cards.push({el:a,x:0,y:0,vx:0,vy:0,phase:i*2.17,hover:false,targetX:0,targetY:0,nextTarget:0});
   a.addEventListener("pointerenter",()=>cards[i].hover=true);
   a.addEventListener("pointerleave",()=>cards[i].hover=false);
  });
@@ -55,7 +55,8 @@ function ring(){
    const box=c.el.getBoundingClientRect();
    c.w=box.width;c.h=box.height;
    c.x=cellW*(col+.5);c.y=cellH*(row+.5);
-   c.vx=(Math.sin(i*8.31)*8);c.vy=(Math.cos(i*5.73)*7);
+   c.vx=(Math.sin(i*8.31)*24);c.vy=(Math.cos(i*5.73)*22);
+   c.targetX=cellW*(col+.5);c.targetY=cellH*(row+.5);c.nextTarget=0;
    c.el.style.left=`${c.x}px`;c.el.style.top=`${c.y}px`;
   });
   // Resolve any tight initial spacing before movement begins.
@@ -77,40 +78,50 @@ function ring(){
   }
  };
  const frame=now=>{
-  if(!last)last=now;const dt=Math.min(.035,(now-last)/1000);last=now;
-  if(!orbit.matches(":hover")&&!orbit.matches(":focus-within")){
+  if(!last)last=now;const dt=Math.min(.04,(now-last)/1000);last=now;
+  if(!orbit.matches(":focus-within")){
    cards.forEach((c,i)=>{
     if(c.hover)return;
-    // Slow, organic drift with changing direction; no self-spinning or shared orbit.
-    c.phase+=dt*(.22+i*.009);
-    c.vx+=Math.sin(c.phase*1.13+i)*5.2*dt;
-    c.vy+=Math.cos(c.phase*.91+i*1.7)*5.2*dt;
-    const speed=Math.hypot(c.vx,c.vy),max=18;
+    // New destinations every few seconds make products travel across the stage,
+    // rather than bobbing around their original coordinates.
+    if(now>=c.nextTarget){
+     const padX=c.w/2+12,padY=c.h/2+22;
+     c.targetX=padX+Math.random()*Math.max(1,stageW-padX*2);
+     c.targetY=padY+Math.random()*Math.max(1,stageH-padY*2);
+     c.nextTarget=now+2600+Math.random()*2200;
+    }
+    const dx=c.targetX-c.x,dy=c.targetY-c.y,dist=Math.hypot(dx,dy)||1;
+    const desired=Math.min(105,Math.max(48,dist*.85));
+    const desiredX=dx/dist*desired,desiredY=dy/dist*desired;
+    // Smooth steering with a little independent drift.
+    c.vx+=(desiredX-c.vx)*Math.min(1,dt*1.65)+Math.sin(now/700+i*2.1)*8*dt;
+    c.vy+=(desiredY-c.vy)*Math.min(1,dt*1.65)+Math.cos(now/820+i*1.6)*8*dt;
+    const speed=Math.hypot(c.vx,c.vy),max=112;
     if(speed>max){c.vx=c.vx/speed*max;c.vy=c.vy/speed*max;}
     c.x+=c.vx*dt;c.y+=c.vy*dt;
-    const minX=c.w/2+5,maxX=stageW-c.w/2-5,minY=c.h/2+18,maxY=stageH-c.h/2-18;
-    if(c.x<minX){c.x=minX;c.vx=Math.abs(c.vx)*.8;}
-    if(c.x>maxX){c.x=maxX;c.vx=-Math.abs(c.vx)*.8;}
-    if(c.y<minY){c.y=minY;c.vy=Math.abs(c.vy)*.8;}
-    if(c.y>maxY){c.y=maxY;c.vy=-Math.abs(c.vy)*.8;}
+    const minX=c.w/2+7,maxX=stageW-c.w/2-7,minY=c.h/2+20,maxY=stageH-c.h/2-20;
+    if(c.x<minX){c.x=minX;c.vx=Math.abs(c.vx)*.7;c.targetX=Math.max(c.targetX,minX+70);}
+    if(c.x>maxX){c.x=maxX;c.vx=-Math.abs(c.vx)*.7;c.targetX=Math.min(c.targetX,maxX-70);}
+    if(c.y<minY){c.y=minY;c.vy=Math.abs(c.vy)*.7;c.targetY=Math.max(c.targetY,minY+70);}
+    if(c.y>maxY){c.y=maxY;c.vy=-Math.abs(c.vy)*.7;c.targetY=Math.min(c.targetY,maxY-70);}
    });
-   // Collision-aware separation: cards gently deflect before they can overlap.
-   for(let pass=0;pass<3;pass++)for(let i=0;i<cards.length;i++)for(let j=i+1;j<cards.length;j++){
+   // Repel nearby products before their image boxes can overlap.
+   for(let pass=0;pass<5;pass++)for(let i=0;i<cards.length;i++)for(let j=i+1;j<cards.length;j++){
     const a=cards[i],b=cards[j],dx=b.x-a.x,dy=b.y-a.y;
-    const gapX=(a.w+b.w)/2+15,gapY=(a.h+b.h)/2+17;
+    const gapX=(a.w+b.w)/2+22,gapY=(a.h+b.h)/2+24;
     const nx=Math.abs(dx)/gapX,ny=Math.abs(dy)/gapY;
     if(nx<1&&ny<1){
-     if(nx<ny){const push=(1-nx)*.55*gapX*(dx<0?-1:1);a.x-=push/2;b.x+=push/2;a.vx-=push*.22;b.vx+=push*.22;}
-     else{const push=(1-ny)*.55*gapY*(dy<0?-1:1);a.y-=push/2;b.y+=push/2;a.vy-=push*.22;b.vy+=push*.22;}
+     if(nx<ny){const push=(1-nx)*.72*gapX*(dx<0?-1:1);a.x-=push/2;b.x+=push/2;a.vx-=push*.5;b.vx+=push*.5;}
+     else{const push=(1-ny)*.72*gapY*(dy<0?-1:1);a.y-=push/2;b.y+=push/2;a.vy-=push*.5;b.vy+=push*.5;}
     }
    }
-   cards.forEach(c=>{c.x=Math.max(c.w/2+5,Math.min(stageW-c.w/2-5,c.x));c.y=Math.max(c.h/2+18,Math.min(stageH-c.h/2-18,c.y));c.el.style.left=`${c.x}px`;c.el.style.top=`${c.y}px`;});
+   cards.forEach(c=>{c.x=Math.max(c.w/2+7,Math.min(stageW-c.w/2-7,c.x));c.y=Math.max(c.h/2+20,Math.min(stageH-c.h/2-20,c.y));c.el.style.left=`${c.x}px`;c.el.style.top=`${c.y}px`;});
   }
   raf=requestAnimationFrame(frame);
  };
  layout();
  if("ResizeObserver" in window){const ro=new ResizeObserver(()=>{cancelAnimationFrame(raf);layout();last=0;});ro.observe(orbit);}
  else addEventListener("resize",layout,{passive:true});
- orbit.setAttribute("aria-label",`Colección Massnu: ${selected.length} productos flotan libremente, cambian lentamente de posición y mantienen separación para no superponerse. ${selected.map(x=>x.label).join(", ")}.`);
+ orbit.setAttribute("aria-label",`Colección Massnu: ${selected.length} productos flotan libremente, se desplazan por toda el área y cambian de posición y mantienen separación para no superponerse. ${selected.map(x=>x.label).join(", ")}.`);
  if(!reduced)raf=requestAnimationFrame(frame);
 }
