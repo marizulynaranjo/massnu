@@ -284,3 +284,27 @@ img,video{height:auto}
 @media(max-width:950px){.float-product.cinematic-card{width:clamp(70px,11vw,102px);height:clamp(94px,15vw,132px)}}
 @media(max-width:620px){.hero-product{height:clamp(560px,175vw,700px);margin-top:12px}.float-product.cinematic-card{width:clamp(58px,16vw,82px);height:clamp(78px,21vw,110px)}.float-product.cinematic-card .float-label{font-size:7px;bottom:-13px}}
 @media(prefers-reduced-motion:reduce){.float-product.cinematic-card .float-product-inner{animation:none!important}}
+
+/* V4.10 — Platinum silver exhibition stage for stronger contrast on dark products. */
+.hero-product{padding:clamp(10px,1.5vw,20px);}
+#orbit{
+  border-radius:18px;
+  background:
+    radial-gradient(ellipse at 50% 42%,rgba(255,255,255,.98) 0%,rgba(235,237,240,.98) 42%,rgba(193,198,205,.98) 100%),
+    linear-gradient(145deg,#f5f6f7,#b9bec6);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -18px 38px rgba(67,73,83,.12),0 18px 55px rgba(0,0,0,.20);
+}
+#orbit:before{
+  inset:0;
+  border-radius:inherit;
+  background:radial-gradient(ellipse at 50% 48%,rgba(255,255,255,.36),rgba(150,157,168,.12) 58%,rgba(74,80,91,.10) 100%);
+  filter:none;
+}
+.float-product.cinematic-card img{filter:drop-shadow(0 17px 15px rgba(20,24,31,.34));}
+.float-product.cinematic-card .float-label{
+  color:#343943;
+  text-shadow:0 1px 1px rgba(255,255,255,.9);
+  font-weight:700;
+}
+.float-product.cinematic-card:hover img{filter:drop-shadow(0 22px 20px rgba(20,24,31,.42));}
+@media(max-width:620px){#orbit{border-radius:12px}}
