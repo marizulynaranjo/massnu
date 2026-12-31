@@ -202,3 +202,18 @@ img,video{height:auto}
  .float-product-inner{animation:none!important}
  .float-product{transition:none!important}
 }
+
+/* V4.4 — one floating representative image per product category */
+#orbit{cursor:default;touch-action:auto}
+#orbit:active{cursor:default}
+.float-product{
+ width:clamp(135px,14vw,190px);
+ height:clamp(180px,19vw,250px);
+ transform:translate(-50%,-50%) scale(var(--size,1));
+}
+@media(max-width:950px){
+ .float-product{width:clamp(105px,17vw,155px);height:clamp(145px,23vw,205px)}
+}
+@media(max-width:620px){
+ .float-product{width:clamp(76px,23vw,112px);height:clamp(105px,31vw,150px)}
+}

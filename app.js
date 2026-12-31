@@ -12,44 +12,51 @@ function ring(){
  const orbit=document.querySelector("#orbit");
  const el=document.querySelector("#ring");
  if(!orbit||!el)return;
- const products=PRODUCTS.filter(p=>first(p));
+ el.innerHTML="";
+
+ // Exactly one representative photograph per catalogue product type/category.
+ // The first product with a usable image in each category is selected.
+ const byType=new Map();
+ for(const p of PRODUCTS){
+  const src=first(p);
+  const type=(p.c||"Otros").trim();
+  if(src&&!byType.has(type))byType.set(type,p);
+ }
+ const products=[...byType.entries()].map(([type,p])=>({type,p,src:first(p)}));
  if(!products.length)return;
 
- // Every catalogue product gets its own floating position and independent
- // motion. A deterministic layout avoids a chaotic or shifting composition.
- const cols=8, rows=Math.ceil(products.length/cols);
- const cards=products.map((p,i)=>{
-  const col=i%cols, row=Math.floor(i/cols);
+ // A calm, balanced showroom composition. Current catalogue: three categories.
+ const count=products.length;
+ const positions=count===1
+  ? [{x:50,y:50,size:1.2}]
+  : count===2
+   ? [{x:28,y:50,size:1.08},{x:72,y:50,size:1.08}]
+   : products.map((_,i)=>({
+      x:count<=3?[18,50,82][i]:12+(i%3)*38,
+      y:count<=3?[52,42,52][i]:30+Math.floor(i/3)*38,
+      size:count<=3?[1.02,1.18,1.02][i]:.92
+     }));
+
+ products.forEach(({type,p,src},i)=>{
+  const pos=positions[i]||{x:50,y:50,size:1};
   const a=document.createElement("a");
   a.className="float-product";
   a.href=`producto.html?id=${encodeURIComponent(p.id)}`;
-  a.setAttribute("aria-label",`Ver ${p.n}`);
-  a.title=p.n;
-  const jitterX=((i*17)%13)-6;
-  const jitterY=((i*11)%13)-6;
-  const x=6+(col/(cols-1))*88+jitterX*.42;
-  const y=8+(row/Math.max(1,rows-1))*84+jitterY*.48;
-  const size=products.length>32?((i%5===0)?1.0:(i%3===0?.82:.68)):((i%4===0)?1.12:.88);
-  const duration=9+(i*7%8);
-  const delay=-((i*13)%19);
-  const sway=((i*19)%7)-3;
-  const lift=9+(i*5%13);
-  a.style.setProperty("--x",`${Math.max(3,Math.min(97,x))}%`);
-  a.style.setProperty("--y",`${Math.max(5,Math.min(95,y))}%`);
-  a.style.setProperty("--size",size);
-  a.style.setProperty("--duration",`${duration}s`);
-  a.style.setProperty("--delay",`${delay}s`);
-  a.style.setProperty("--sway",`${sway}deg`);
-  a.style.setProperty("--lift",`${lift}px`);
+  a.setAttribute("aria-label",`Ver ${p.n}, categoría ${type}`);
+  a.title=`${type} · ${p.n}`;
+  a.style.setProperty("--x",`${pos.x}%`);
+  a.style.setProperty("--y",`${pos.y}%`);
+  a.style.setProperty("--size",pos.size);
+  a.style.setProperty("--duration",`${12+(i*2.5)}s`);
+  a.style.setProperty("--delay",`${-i*2.1}s`);
+  a.style.setProperty("--sway",`${i%2===0?2.2:-2.2}deg`);
+  a.style.setProperty("--lift",`${12+i*2}px`);
   a.innerHTML='<span class="float-product-inner"><img alt="" draggable="false" loading="eager" decoding="async"></span>';
   const img=a.querySelector("img");
-  img.src=first(p);
-  img.alt=p.n;
+  img.src=src;
+  img.alt=`${p.n} — ${type}`;
   el.append(a);
-  return a;
  });
 
- // Keep the complete field of products visible; no carousel controls or
- // timed replacement. Each object sways continuously and independently.
- orbit.setAttribute("aria-label",`Colección Massnu: ${products.length} productos flotando suavemente. Selecciona un producto para conocerlo.`);
+ orbit.setAttribute("aria-label",`Colección Massnu: ${products.length} fotografías, una por cada tipo de producto: ${products.map(x=>x.type).join(", ")}.`);
 }

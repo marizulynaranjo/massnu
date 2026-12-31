@@ -71,3 +71,12 @@ V4.3 — FLOATING COLLECTION
 - En móvil se conserva la colección completa con tamaños adaptados.
 - Se respeta prefers-reduced-motion.
 - Se mantienen las URLs originales de Cloudflare R2 y los enlaces a las fichas de producto.
+
+
+V4.4 — FLOATING COLLECTION, CONTROLLED
+- The homepage hero now selects exactly one representative product photo per product category/type.
+- It uses the first catalogue product with an available main image in each category.
+- The current fallback catalogue produces three images: Uso Diario, Viaje and Trabajo.
+- No extra colour variants, alternate angles, duplicates, carousel, counters or manual controls.
+- The three selected images float and sway slowly and independently, with a balanced layout.
+- The catalogue and product detail pages remain unchanged.
