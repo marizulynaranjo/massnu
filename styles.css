@@ -114,3 +114,25 @@ img,video{height:auto}
 .product-thumbs button{cursor:pointer}
 @media(max-width:950px){.campaign-panel{min-height:0;grid-template-columns:1fr;padding:0 0 28px}.campaign-photo{position:relative;inset:auto;width:100%;height:clamp(280px,58vw,480px);min-height:0}.campaign-copy{grid-column:1;margin:-35px 22px 0 auto;width:min(86%,560px);padding:36px 28px}.campaign-copy h2{font-size:clamp(40px,8vw,60px)}}
 @media(max-width:620px){.campaign-photo{height:clamp(250px,72vw,360px)}.campaign-copy{width:calc(100% - 36px);margin:-28px 18px 0;padding:30px 24px}.campaign-copy h2{font-size:clamp(38px,10vw,50px)}.header-cta{display:none}}
+
+
+/* V4.1 — floating product showcase: one featured product, slow 3D turn and crossfade */
+.hero-product{perspective:1200px}
+#orbit{display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:visible;outline:none}
+#ring{position:relative;inset:auto;width:100%;height:calc(100% - 42px);min-height:230px;display:grid;place-items:center;transform:none!important;transform-style:preserve-3d}
+.showcase-panel{position:absolute;inset:0;display:grid;place-items:center;opacity:0;visibility:hidden;pointer-events:none;transition:opacity 1.35s ease,visibility 1.35s ease}
+.showcase-panel.is-active{opacity:1;visibility:visible;pointer-events:auto}
+.showcase-object{position:relative;width:clamp(190px,22vw,285px);height:clamp(240px,29vw,365px);transform-style:preserve-3d;animation:massnu-product-turn 28s linear infinite;filter:drop-shadow(0 30px 28px rgba(0,0,0,.24))}
+.showcase-face{position:absolute;inset:0;display:grid;place-items:center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.showcase-face img{width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
+.showcase-back{transform:rotateY(180deg) translateZ(1px)}
+.showcase-front{transform:translateZ(1px)}
+.showcase-meta{position:relative;z-index:3;display:flex;align-items:center;justify-content:center;gap:14px;min-height:34px;margin-top:4px}
+.showcase-name{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#b9bbc1;font-size:9px;letter-spacing:.12em;text-transform:uppercase}
+.showcase-next{display:grid;place-items:center;width:29px;height:29px;border:1px solid rgba(255,255,255,.25);border-radius:50%;background:transparent;color:#e2b2c3;font-size:15px;cursor:pointer;transition:background .25s,border-color .25s,transform .25s}
+.showcase-next:hover{background:rgba(135,59,89,.35);border-color:#d79bb0;transform:translateX(2px)}
+#orbit:hover .showcase-object,#orbit:focus-within .showcase-object{animation-play-state:paused}
+@keyframes massnu-product-turn{from{transform:rotateY(0deg)}to{transform:rotateY(360deg)}}
+@media(max-width:950px){.showcase-object{width:clamp(185px,34vw,270px);height:clamp(230px,43vw,340px)}}
+@media(max-width:620px){#ring{height:calc(100% - 36px)}.showcase-object{width:clamp(165px,52vw,220px);height:clamp(205px,65vw,275px)}.showcase-name{font-size:8px;max-width:205px}}
+@media(prefers-reduced-motion:reduce){.showcase-object{animation:none}.showcase-panel{transition:none}}

@@ -39,3 +39,14 @@ V4 — sitio oficial de marca
 - Navegación principal: Inicio, Productos, Marca, Calidad y Contacto.
 - Nuevo recurso editorial opcional: media/campana-inicio.jpg (recomendado 2000 × 1300 px, horizontal).
 - La información dinámica de productos sigue conectada a la API pública de DistriNaranjos.
+
+
+V4.1 — GALERÍA FLOTANTE DE PRODUCTO
+- Reemplaza el anillo de ocho productos por una exhibición de un solo producto destacado.
+- El producto gira lentamente sobre su eje vertical (una vuelta cada 28 segundos).
+- La galería cambia de producto mediante un fundido cruzado suave cada 8,2 segundos.
+- Cuando hay dos o más fotografías del mismo color, se usan como caras frontal y posterior del objeto 3D.
+- Pausa el giro al pasar el cursor o enfocar la galería.
+- Incluye un control discreto para mostrar el siguiente producto.
+- Respeta la preferencia del sistema para reducir movimiento.
+- Las imágenes continúan usando las URLs originales de R2 y el proceso de recorte de fondo existente.

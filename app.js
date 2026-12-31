@@ -8,5 +8,49 @@ loadProducts().then(()=>{if(document.querySelector("#grid")){["Todos",...new Set
 
 if(document.querySelector("#bag")){document.querySelector("#bag").innerHTML='<div class="layer"></div>'.repeat(4);let ticking=false;function explode(){const section=document.querySelector("#interior"),r=section.getBoundingClientRect(),p=Math.min(1,Math.max(0,-r.top/Math.max(1,r.height-innerHeight))),open=Math.min(1,p*3),on=Math.min(3,Math.floor(p*4));document.querySelector("#bag").style.transform=`rotateY(${calm?-25:-10-open*40}deg) rotateX(6deg)`;document.querySelectorAll(".layer").forEach((l,i)=>{l.style.transform=`translateZ(${(1.5-i)*(calm?0:6+open*48)}px)`;l.style.opacity=i===on?1:.5});document.querySelectorAll("#parts li").forEach((l,i)=>l.classList.toggle("on",i===on));ticking=false}addEventListener("scroll",()=>{if(!ticking){requestAnimationFrame(explode);ticking=true}},{passive:true});explode()}
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.08});document.querySelectorAll(".rv,.image-card,.steps>div,.story-section>div,.engineering-copy li").forEach(e=>{e.classList.add("rv");io.observe(e)});
-function ring(){const el=document.querySelector("#ring");if(!el)return;el.innerHTML=PRODUCTS.filter(p=>first(p)).slice(0,8).map((p,i)=>`<a href="producto.html?id=${encodeURIComponent(p.id)}" draggable="false" style="transform:rotateY(${i*45}deg) translateZ(clamp(150px,21vw,255px))"><img src="${esc(first(p))}" alt="${esc(p.n)}" draggable="false" loading="eager"></a>`).join("")}
-if(document.querySelector("#orbit")){let angle=0,x=null,moved=0,last=0;const turn=()=>{const r=document.querySelector("#ring");if(r)r.style.transform=`rotateY(${angle}deg)`};const orbit=document.querySelector("#orbit");orbit.onpointerdown=e=>{x=e.clientX;moved=0;last=e.clientX};addEventListener("pointermove",e=>{if(x!==null){const d=e.clientX-last;last=e.clientX;moved+=Math.abs(d);angle+=d*.4;turn()}});["pointerup","pointercancel"].forEach(t=>addEventListener(t,()=>x=null));orbit.addEventListener("click",e=>{if(moved>8)e.preventDefault()});if(!calm)(function spin(){if(x===null){angle+=.055;turn()}requestAnimationFrame(spin)})();}
+function ring(){
+ const orbit=document.querySelector("#orbit");
+ const el=document.querySelector("#ring");
+ if(!orbit||!el)return;
+ const featured=PRODUCTS.filter(p=>first(p)).slice(0,12);
+ if(!featured.length)return;
+ const imagesFor=p=>Object.values(p.col||{}).flat().filter(Boolean).slice(0,2);
+ const panels=[0,1].map(slot=>{
+  const a=document.createElement("a");
+  a.className="showcase-panel"+(slot===0?" is-active":"");
+  a.href="#";
+  a.setAttribute("aria-label","Ver producto Massnu");
+  a.innerHTML='<span class="showcase-object"><span class="showcase-face showcase-front"><img alt="" draggable="false"></span><span class="showcase-face showcase-back"><img alt="" draggable="false"></span></span>';
+  el.append(a); return a;
+ });
+ let current=0,active=0,paused=false,rotationTimer=null;
+ const name=document.createElement("span");
+ name.className="showcase-name"; name.setAttribute("aria-live","polite"); name.textContent=featured[0].n;
+ const next=document.createElement("button");
+ next.type="button"; next.className="showcase-next"; next.setAttribute("aria-label","Mostrar el siguiente producto"); next.textContent="↗";
+ const meta=document.createElement("div"); meta.className="showcase-meta"; meta.append(name,next); orbit.append(meta);
+ const setPanel=(panel,index)=>{
+  const p=featured[index],urls=imagesFor(p),front=panel.querySelector(".showcase-front img"),back=panel.querySelector(".showcase-back img");
+  front.src=urls[0]||first(p); back.src=urls[1]||urls[0]||first(p);
+  front.alt=p.n; back.alt=`Otra vista de ${p.n}`;
+  panel.href=`producto.html?id=${encodeURIComponent(p.id)}`;
+  panel.setAttribute("aria-label",`Ver ${p.n}`); panel.dataset.product=p.id;
+ };
+ setPanel(panels[0],0); setPanel(panels[1],featured.length>1?1:0);
+ const showNext=async(manual=false)=>{
+  if((paused&&!manual)||document.hidden||featured.length<2)return;
+  const nextIndex=(current+1)%featured.length, incoming=1-active, panel=panels[incoming];
+  setPanel(panel,nextIndex);
+  await Promise.all([...panel.querySelectorAll("img")].map(img=>img.decode?img.decode().catch(()=>{}):Promise.resolve()));
+  panels[active].classList.remove("is-active"); panel.classList.add("is-active"); active=incoming; current=nextIndex; name.textContent=featured[current].n;
+ };
+ const schedule=()=>{clearTimeout(rotationTimer);if(paused||document.hidden)return;rotationTimer=setTimeout(async()=>{await showNext();schedule()},8200)};
+ const pause=()=>{paused=true;clearTimeout(rotationTimer)};
+ const resume=()=>{if(!paused)return;paused=false;schedule()};
+ orbit.addEventListener("mouseenter",pause); orbit.addEventListener("mouseleave",resume);
+ orbit.addEventListener("focusin",pause);
+ orbit.addEventListener("focusout",e=>{if(!orbit.contains(e.relatedTarget))resume()});
+ document.addEventListener("visibilitychange",()=>{if(document.hidden)clearTimeout(rotationTimer);else if(!paused)schedule()});
+ next.addEventListener("click",async e=>{e.preventDefault();await showNext(true);schedule()});
+ schedule();
+}
