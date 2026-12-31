@@ -343,3 +343,49 @@ img,video{height:auto}
   .float-product.cinematic-card{width:clamp(64px,18vw,86px);height:clamp(86px,24vw,114px)}
   .float-product.cinematic-card .float-label{font-size:7px;bottom:-13px}
 }
+
+
+/* V4.12 — Product labels are physically attached to their own product cards.
+   Keep labels inside each moving card instead of floating below transparent image bounds. */
+.float-product.cinematic-card .float-product-inner{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-end;
+  gap:3px;
+  min-width:0;
+}
+.float-product.cinematic-card .float-product-inner img{
+  display:block;
+  flex:1 1 auto;
+  min-height:0;
+  width:100%;
+  height:calc(100% - 20px);
+  object-fit:contain;
+}
+.float-product.cinematic-card .float-label{
+  position:relative;
+  left:auto;
+  bottom:auto;
+  transform:none;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex:0 0 auto;
+  max-width:100%;
+  min-height:16px;
+  padding:3px 7px 2px;
+  border-radius:4px;
+  background:rgba(255,255,255,.88);
+  border:1px solid rgba(55,60,70,.12);
+  color:#292d35;
+  font:700 clamp(7px,.62vw,9px)/1.1 var(--sans);
+  letter-spacing:.10em;
+  text-align:center;
+  white-space:nowrap;
+  text-shadow:none;
+  box-shadow:0 2px 7px rgba(20,24,31,.10);
+}
+@media(max-width:620px){
+  .float-product.cinematic-card .float-label{font-size:7px;min-height:15px;padding:2px 5px;letter-spacing:.07em}
+}
