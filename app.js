@@ -14,49 +14,58 @@ function ring(){
  if(!orbit||!el)return;
  el.innerHTML="";
 
- // Exactly one representative photograph per catalogue product type/category.
- // The first product with a usable image in each category is selected.
- const byType=new Map();
- for(const p of PRODUCTS){
-  const src=first(p);
-  const type=(p.c||"Otros").trim();
-  if(src&&!byType.has(type))byType.set(type,p);
+ // The homepage uses the real product TYPE field from DistriNaranjos,
+ // not the broader catalogue category (Uso Diario / Viaje / Trabajo).
+ const wanted=[
+  ["Bolso","bolso"], ["Camping","camping"], ["Canguro","canguro"],
+  ["Carriel","carriel"], ["Deportivo","deportivo"], ["Ejecutivo","ejecutivo"],
+  ["Maletín","maletin"], ["Morral","morral"], ["Piernera","piernera"], ["Tula","tula"]
+ ];
+ const normalize=v=>String(v??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("es").trim();
+ const getTypes=p=>{
+  const raw=p.t??p.type??p.tipo??[];
+  return (Array.isArray(raw)?raw:[raw]).map(normalize).filter(Boolean);
+ };
+ const selected=[];
+ for(const [label,key] of wanted){
+  const product=PRODUCTS.find(p=>getTypes(p).includes(key)&&first(p));
+  if(product)selected.push({label,p:product,src:first(product)});
  }
- const products=[...byType.entries()].map(([type,p])=>({type,p,src:first(p)}));
- if(!products.length)return;
+ if(!selected.length){
+  orbit.setAttribute("aria-label","La colección por tipos estará disponible cuando DistriNaranjos publique los tipos de producto en su catálogo.");
+  return;
+ }
 
- // A calm, balanced showroom composition. Current catalogue: three categories.
- const count=products.length;
- const positions=count===1
-  ? [{x:50,y:50,size:1.2}]
-  : count===2
-   ? [{x:28,y:50,size:1.08},{x:72,y:50,size:1.08}]
-   : products.map((_,i)=>({
-      x:count<=3?[18,50,82][i]:12+(i%3)*38,
-      y:count<=3?[52,42,52][i]:30+Math.floor(i/3)*38,
-      size:count<=3?[1.02,1.18,1.02][i]:.92
-     }));
-
- products.forEach(({type,p,src},i)=>{
-  const pos=positions[i]||{x:50,y:50,size:1};
+ // Five columns on desktop; two clear columns on narrow mobile screens.
+ const desktop=[
+  [10,29],[30,29],[50,29],[70,29],[90,29],
+  [10,72],[30,72],[50,72],[70,72],[90,72]
+ ];
+ const mobile=[
+  [27,10],[73,10],[27,30],[73,30],[27,50],
+  [73,50],[27,70],[73,70],[27,90],[73,90]
+ ];
+ const isMobile=matchMedia("(max-width: 620px)").matches;
+ selected.forEach(({label,p,src},i)=>{
+  const [x,y]=(isMobile?mobile:desktop)[i];
   const a=document.createElement("a");
   a.className="float-product";
   a.href=`producto.html?id=${encodeURIComponent(p.id)}`;
-  a.setAttribute("aria-label",`Ver ${p.n}, categoría ${type}`);
-  a.title=`${type} · ${p.n}`;
-  a.style.setProperty("--x",`${pos.x}%`);
-  a.style.setProperty("--y",`${pos.y}%`);
-  a.style.setProperty("--size",pos.size);
-  a.style.setProperty("--duration",`${12+(i*2.5)}s`);
-  a.style.setProperty("--delay",`${-i*2.1}s`);
-  a.style.setProperty("--sway",`${i%2===0?2.2:-2.2}deg`);
-  a.style.setProperty("--lift",`${12+i*2}px`);
-  a.innerHTML='<span class="float-product-inner"><img alt="" draggable="false" loading="eager" decoding="async"></span>';
+  a.setAttribute("aria-label",`Ver ${label}: ${p.n}`);
+  a.title=`${label} · ${p.n}`;
+  a.style.setProperty("--x",`${x}%`);
+  a.style.setProperty("--y",`${y}%`);
+  a.style.setProperty("--size",isMobile?".92":(i%5===2?"1.04":".94"));
+  a.style.setProperty("--duration",`${11+(i%5)*1.7}s`);
+  a.style.setProperty("--delay",`${-i*1.35}s`);
+  a.style.setProperty("--sway",`${i%2===0?1.8:-1.8}deg`);
+  a.style.setProperty("--lift",`${9+(i%4)*2}px`);
+  a.innerHTML='<span class="float-product-inner"><img alt="" draggable="false" loading="eager" decoding="async"><span class="float-label"></span></span>';
   const img=a.querySelector("img");
   img.src=src;
-  img.alt=`${p.n} — ${type}`;
+  img.alt=`${label} Massnu`;
+  a.querySelector(".float-label").textContent=label;
   el.append(a);
  });
-
- orbit.setAttribute("aria-label",`Colección Massnu: ${products.length} fotografías, una por cada tipo de producto: ${products.map(x=>x.type).join(", ")}.`);
+ orbit.setAttribute("aria-label",`Colección Massnu: una fotografía representativa por tipo de producto. ${selected.map(x=>x.label).join(", ")}.`);
 }

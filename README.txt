@@ -80,3 +80,12 @@ V4.4 — FLOATING COLLECTION, CONTROLLED
 - No extra colour variants, alternate angles, duplicates, carousel, counters or manual controls.
 - The three selected images float and sway slowly and independently, with a balanced layout.
 - The catalogue and product detail pages remain unchanged.
+
+
+V4.5 — FLOATING COLLECTION BY PRODUCT TYPE
+- The homepage now selects one representative photo for each of these ten actual product types: Bolso, Camping, Canguro, Carriel, Deportivo, Ejecutivo, Maletín, Morral, Piernera and Tula.
+- It no longer groups by the broad categories Uso Diario, Viaje and Trabajo.
+- All available selected products appear simultaneously, with subtle independent floating motion and a small type label.
+- No carousel, controls, duplicates or alternate colour photos.
+- The existing public Massnu endpoint must include the product type field `t`; see the separate DistriNaranjos API patch supplied with this version.
+- If a type has no active Massnu product with a usable photo, that type is omitted rather than showing an incorrect product.
